@@ -1,0 +1,97 @@
+{
+  "realm": "microservices-realm",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "privateKey": "MIIEowIBAAKCAQEA...",
+  "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A...",
+  "roles": {
+    "realm": [
+      {
+        "name": "wrk_role",
+        "description": "Worker role with read access"
+      },
+      {
+        "name": "mngr_role",
+        "description": "Manager role with full access"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "Worker1",
+      "email": "worker1@example.com",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "worker123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["wrk_role"]
+    },
+    {
+      "username": "Manager1",
+      "email": "manager1@example.com",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "manager123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["mngr_role"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "microservices-client",
+      "name": "Microservices Client",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "YourClientSecret",
+      "redirectUris": [
+        "http://localhost:8000/*",
+        "http://localhost:8001/*",
+        "http://localhost:8002/*"
+      ],
+      "webOrigins": ["+"],
+      "protocol": "openid-connect",
+      "fullScopeAllowed": true,
+      "defaultClientScopes": [
+        "openid",
+        "profile",
+        "email",
+        "roles"
+      ]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "roles",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    }
+  ]
+}
+
