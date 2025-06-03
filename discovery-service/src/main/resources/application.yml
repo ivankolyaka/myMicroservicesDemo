@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: discovery-service
+
+  # Конфігурація для підключення до Config Server
+  config:
+    import: "configserver:http://config-user:config-pass@localhost:8888"
+
+  # Профіль для розробки
+  profiles:
+    active: default
+
+# Базові налаштування якщо Config Server недоступний
+server:
+  port: 8761
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    enable-self-preservation: false
+
+# Актуатори
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
