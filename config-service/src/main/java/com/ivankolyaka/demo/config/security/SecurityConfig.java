@@ -1,4 +1,4 @@
-package com.ivankolyaka.demo.security;
+package com.ivankolyaka.demo.config.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

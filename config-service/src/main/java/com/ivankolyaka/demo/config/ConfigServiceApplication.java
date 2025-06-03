@@ -1,4 +1,4 @@
-package com.ivankolyaka.demo;
+package com.ivankolyaka.demo.config;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
