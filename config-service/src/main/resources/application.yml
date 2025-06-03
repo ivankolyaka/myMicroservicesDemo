@@ -1,0 +1,41 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-service
+
+  # Конфігурація для зберігання конфігурацій у файловій системі
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/configs
+
+  # Використовуємо native профіль для локального зберігання конфігурацій
+  profiles:
+    active: native
+
+  # Базова аутентифікація
+  security:
+    user:
+      name: config-user
+      password: config-pass
+
+# Eureka client конфігурація
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# Актуатори
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always

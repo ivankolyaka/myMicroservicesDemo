@@ -1,0 +1,42 @@
+server:
+  port: 8000
+
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      # Маршрути для мікросервісів
+      routes:
+        - id: products-service
+          uri: lb://PRODUCTS-SERVICE
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - TokenRelay=
+
+        - id: consumers-service
+          uri: lb://CONSUMERS-SERVICE
+          predicates:
+            - Path=/api/consumers/**
+          filters:
+            - TokenRelay=
+
+  # OAuth2 конфігурація
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: microservices-client
+            client-secret: YourClientSecret
+            scope: openid, profile, email
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8080/realms/microservices-realm
+            user-n-attribute: preferred_username
