@@ -1,4 +1,11 @@
 package com.ivankolyaka.demo.consumers.exception;
 
-public class ResourceNotFoundException {
+/**
+ * Exception для випадків коли ресурс не знайдено
+ */
+public class ResourceNotFoundException extends RuntimeException {
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
 }
+
