@@ -18,9 +18,9 @@ public interface ProductMapper {
 
     /**
      * Конвертація Entity в DTO
-     * Автоматично мапить productType.productTypeN в productTypeN
+     * Автоматично мапить productType.productTypeName в productTypeName
      */
-    @Mapping(source = "productType.productTypeN", target = "productTypeN")
+    @Mapping(source = "productType.productTypeName", target = "productTypeName")
     ProductDto toDto(Product product);
 
     /**

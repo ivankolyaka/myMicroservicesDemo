@@ -32,11 +32,23 @@ spring:
         registration:
           keycloak:
             client-id: microservices-client
-            client-secret: YourClientSecret
+            client-secret: YourClientSecret  # ВАЖЛИВО: В production використовуйте безпечне сховище (Vault, etc.)
+            # OAuth2 Scopes - дозволи які запитує додаток
+            # - openid: обов'язковий для OpenID Connect
+            # - profile: доступ до профілю користувача (ім'я, etc.)
+            # - email: доступ до email користувача
             scope: openid, profile, email
             authorization-grant-type: authorization_code
+            # Redirect URI - куди Keycloak поверне користувача після логіну
+            # {baseUrl} - автоматично підставляється базова URL додатку
+            # {registrationId} - підставляється "keycloak" з назви реєстрації
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
         provider:
           keycloak:
+            # Issuer URI - базова URL Keycloak realm
+            # Spring автоматично додає /.well-known/openid-configuration
+            # для отримання всіх endpoints (authorization, token, userinfo)
             issuer-uri: http://localhost:8080/realms/microservices-realm
+            # Атрибут з якого брати username
+            # preferred_username - стандартний claim в Keycloak
             user-n-attribute: preferred_username

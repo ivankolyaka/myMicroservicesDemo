@@ -21,7 +21,7 @@ public class ProductType {
     @Column(name = "id_product_type")
     private Long idProductType;
 
-    @Column(name = "product_type_n", nullable = false, length = 50)
-    private String productTypeN;
+    @Column(name = "product_type_name", nullable = false, length = 50)
+    private String productTypeName;
 }
 
