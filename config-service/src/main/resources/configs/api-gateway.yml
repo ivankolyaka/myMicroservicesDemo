@@ -9,6 +9,8 @@ spring:
           enabled: true
           lower-case-service-id: true
 
+      default-filters:
+        - TokenRelay=  # Використовуємо вбудований фільтр
       # Маршрути для мікросервісів
       routes:
         - id: products-service
@@ -52,3 +54,7 @@ spring:
             # Атрибут з якого брати username
             # preferred_username - стандартний claim в Keycloak
             user-n-attribute: preferred_username
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/microservices-realm
+          jwk-set-uri: http://localhost:8080/realms/microservices-realm/protocol/openid-connect/certs
