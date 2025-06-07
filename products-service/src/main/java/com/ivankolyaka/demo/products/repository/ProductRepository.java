@@ -23,7 +23,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     /**
      * Пошук продукту за назвою
      */
-    Optional<Product> findByProductN(String productN);
+    Optional<Product> findByProductName(String productName);
 
     /**
      * Кастомний запит для отримання продуктів з типами

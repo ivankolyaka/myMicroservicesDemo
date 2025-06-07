@@ -15,6 +15,6 @@ public interface ProductsServiceClient {
      * Отримання продукту за ID
      */
     @GetMapping("/{id}")
-    ProductDto getProductById(@PathVariable Long id);
+    ProductDto getProductById(@PathVariable("id") Long id);
 }
 

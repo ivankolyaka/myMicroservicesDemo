@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5433/DemoConsumersDB
+    url: jdbc:postgresql://localhost:5452/DemoConsumersDB
     username: consumers_user
     password: consumers_pass
     driver-class-n: org.postgresql.Driver

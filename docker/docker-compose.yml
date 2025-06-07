@@ -110,22 +110,24 @@ services:
   postgres-products:
     image: postgres:16-alpine
     container_name: postgres-products
-    environment:
-      POSTGRES_DB: DemoProductsDB
-      POSTGRES_USER: products_user
-      POSTGRES_PASSWORD: products_pass
+    environment: # Змінні середовища для налаштування PostgreSQL
+      POSTGRES_DB: DemoProductsDB  # Створює базу даних з назвою "DemoProductsDB" при першому запуску
+      POSTGRES_USER: products_user # Створює користувача з ім'ям "products_user"
+      POSTGRES_PASSWORD: products_pass # Встановлює пароль "products_pass" для цього користувача
     ports:
-      - "5451:5432"
+      - "5451:5432" #Проброс портів: зовнішній порт 5451 мапиться на внутрішній порт 5432
     volumes:
-      - postgres_products_data:/var/lib/postgresql/data
-      - ./init-scripts/init-products-db.sql:/docker-entrypoint-initdb.d/init.sql
-    networks:
+      - postgres_products_data:/var/lib/postgresql/data   # Постійне збереження даних PostgreSQL у named volume
+      # Монтування SQL-скрипту для ініціалізації БД при першому запуску
+      # Файл автоматично виконається при створенні контейнера
+      - ./init-scripts/init-products-db.sql:/docker-entrypoint-initdb.d/init.sql # локальний файл де запускаєм: файл на сервері
+    networks: # Підключення до мережі для комунікації з іншими сервісами
       - microservices-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U products_user"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: ["CMD-SHELL", "pg_isready -U products_user -d DemoProductsDB"] # Команда для перевірки готовності PostgreSQL до прийому з'єднань
+      interval: 10s # Інтервал між перевірками - кожні 10 секунд
+      timeout: 5s # Максимальний час очікування відповіді - 5 секунд
+      retries: 5 # Кількість повторних спроб перед визначенням контейнера як нездорового
 
   # PostgreSQL для Consumers Service
   postgres-consumers:
@@ -143,7 +145,7 @@ services:
     networks:
       - microservices-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U consumers_user"]
+      test: ["CMD-SHELL", "pg_isready -U consumers_user -d DemoConsumersDB"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -169,8 +171,8 @@ networks:
   microservices-network:
     driver: bridge
 
-# Volumes для збереження даних
+# Volumes для збереження даних (Docker створить цей том у своєму внутрішньому сховищі на хост-машині)
 volumes:
-  postgres_keycloak_data:
-  postgres_products_data:
-  postgres_consumers_data:
+  postgres_keycloak_data:  #  named volume
+  postgres_products_data:  #  named volume
+  postgres_consumers_data: #  named volume

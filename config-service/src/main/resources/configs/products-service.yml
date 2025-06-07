@@ -3,8 +3,8 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/DemoProductsDB
-    usern: products_user
+    url: jdbc:postgresql://localhost:5451/DemoProductsDB
+    username: products_user
     password: products_pass
     driver-class-n: org.postgresql.Driver
 

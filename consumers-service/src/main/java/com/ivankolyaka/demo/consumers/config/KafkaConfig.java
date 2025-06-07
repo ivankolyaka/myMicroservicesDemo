@@ -38,8 +38,8 @@ public class KafkaConfig {
         props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
         props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
         props.put(JsonDeserializer.TYPE_MAPPINGS,
-                "productCreated:com.example.consumers.event.ProductCreatedEvent," +
-                        "productUpdated:com.example.consumers.event.ProductUpdatedEvent");
+                "productCreated:com.ivankolyaka.demo.consumers.event.ProductCreatedEvent," +
+                        "productUpdated:com.ivankolyaka.demo.consumers.event.ProductUpdatedEvent");
 
         return new DefaultKafkaConsumerFactory<>(props);
     }

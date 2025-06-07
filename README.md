@@ -87,8 +87,8 @@ mvn spring-boot:run
 - Password: admin
 
 ### Бази даних:
-- Products DB: localhost:5432/DemoProductsDB (products_user/products_pass)
-- Consumers DB: localhost:5433/DemoConsumersDB (consumers_user/consumers_pass)
+- Products DB: localhost:5451/DemoProductsDB (products_user/products_pass)
+- Consumers DB: localhost:5452/DemoConsumersDB (consumers_user/consumers_pass)
 
 ## API Endpoints
 
