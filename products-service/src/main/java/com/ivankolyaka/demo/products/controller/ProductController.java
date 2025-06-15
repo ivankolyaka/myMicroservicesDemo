@@ -1,5 +1,6 @@
 package com.ivankolyaka.demo.products.controller;
 
+import com.ivankolyaka.demo.products.dto.ConsumerDto;
 import com.ivankolyaka.demo.products.dto.CreateProductDto;
 import com.ivankolyaka.demo.products.dto.ProductDto;
 import com.ivankolyaka.demo.products.service.ProductService;
@@ -9,7 +10,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 
@@ -24,6 +30,30 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private WebClient webClient;
+
+//    @PreAuthorize("hasAuthority('mngr_role')")
+    @PreAuthorize("hasAnyRole('wrk_role', 'mngr_role')")
+    @GetMapping("/getDemoInfo")
+    public String getDemoInfo() {
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication authentication = context.getAuthentication();
+        //return "dssdcsdcds";
+        return "Principal: " + authentication.getPrincipal() + " * Credentials: " + authentication.getCredentials() +" * Scopes: " + authentication.getAuthorities();
+    }
+
+    @PreAuthorize("hasAuthority('mngr_role')")
+    @GetMapping("/getDemoInfoFromConsumer")
+    public String getInfoFromConsumer() {
+        String demoInfo = webClient
+                .get()
+                .uri("http://consumers-service/api/consumers/getDemoInfo")
+                .retrieve()
+                .bodyToMono(String.class)
+                .block();
+
+        return "DemoInfo from Consumer throw Product: " + demoInfo;
+    }
 
     /**
      * Отримання всіх продуктів

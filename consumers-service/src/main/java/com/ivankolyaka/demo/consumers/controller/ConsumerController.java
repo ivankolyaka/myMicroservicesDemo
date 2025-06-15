@@ -10,6 +10,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +28,16 @@ import java.util.List;
 public class ConsumerController {
 
     private final ConsumerService consumerService;
+
+    @PreAuthorize("hasAuthority('mngr_role')")
+    @GetMapping("/getDemoInfo")
+    public String getDemoInfo() {
+        SecurityContext context = SecurityContextHolder.getContext();
+        Authentication authentication = context.getAuthentication();
+        return "Principal: " + authentication.getPrincipal() + " * Credentials: " + authentication.getCredentials() +" * Scopes: " + authentication.getAuthorities();
+//        return "ffff";
+    }
+
 
     /**
      * Отримання всіх споживачів
