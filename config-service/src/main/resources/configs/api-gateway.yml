@@ -4,29 +4,37 @@ server:
 spring:
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: true
-          lower-case-service-id: true
+#      default-filters:
+#        - TokenRelay=  # Використовуємо вбудований фільтр (вже буде в розділі webflux)
 
-      default-filters:
-        - TokenRelay=  # Використовуємо вбудований фільтр
-      # Маршрути для мікросервісів
-      routes:
-        - id: products-service
-          uri: lb://PRODUCTS-SERVICE
-#          uri: http://localhost:8001  # Direct URL as fallback
-          predicates:
-            - Path=/api/products/**
-#          filters:
-#            - TokenRelay=
+      server:
+        webflux:
+          # Discovery configuration
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
 
-        - id: consumers-service
-          uri: lb://CONSUMERS-SERVICE
-          predicates:
-            - Path=/api/consumers/**
-#          filters:
-#            - TokenRelay=
+          # Default filters applied to all routes
+          default-filters:
+            - TokenRelay=
+
+          routes: # Маршрути для мікросервісів
+            - id: products-service
+              uri: lb://PRODUCTS-SERVICE  # uri: http://localhost:8001  # Direct URL as fallback
+              predicates:
+                - Path=/api/products/**
+              filters:
+                - TokenRelay=
+            - id: consumers-service
+              uri: lb://CONSUMERS-SERVICE
+              predicates:
+                - Path=/api/consumers/**
+              filters:
+                - TokenRelay=
+
+
+
 
   # OAuth2 конфігурація
   security:
@@ -54,7 +62,7 @@ spring:
             issuer-uri: http://localhost:8080/realms/microservices-realm
             # Атрибут з якого брати username
             # preferred_username - стандартний claim в Keycloak
-            user-n-attribute: preferred_username
+            user-name-attribute: preferred_username
       resourceserver:
         jwt:
           issuer-uri: http://localhost:8080/realms/microservices-realm
