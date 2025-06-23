@@ -1,6 +1,8 @@
 spring:
   application:
     name: discovery-service
+#  config:
+#    import: optional:classpath:/   # потрібно явно відключити зовнішню конфігурацію і використовуємо тут лише внутрішню
 
 server:
   port: 8761
