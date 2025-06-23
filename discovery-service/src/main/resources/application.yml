@@ -2,15 +2,6 @@ spring:
   application:
     name: discovery-service
 
-  # Конфігурація для підключення до Config Server
-  config:
-    import: "configserver:http://config-user:config-pass@localhost:8888"
-
-  # Профіль для розробки
-  profiles:
-    active: default
-
-# Базові налаштування якщо Config Server недоступний
 server:
   port: 8761
 
@@ -20,6 +11,8 @@ eureka:
     fetch-registry: false
   server:
     enable-self-preservation: false
+    eviction-interval-timer-in-ms: 5000
+
 
 # Актуатори
 management:
@@ -31,3 +24,43 @@ management:
     health:
       show-details: always
 
+
+
+
+
+
+# Далі старий варіант через конфіг-сервер (відмовляюсь від нього тут)
+# PURPOSE: Fallback configuration when config-server is unavailable (а поки що все коментую тут)
+#spring:
+#  application:
+#    name: discovery-service
+#
+#  # Конфігурація для підключення до Config Server
+#  config:
+#    import: "configserver:http://config-user:config-pass@localhost:8888"  # → а це не потрібно з Spring Boot 2.4+
+#
+#  # Профіль для розробки
+#  profiles:
+#    active: default
+#
+## Базові налаштування якщо Config Server недоступний
+#server:
+#  port: 8761
+#
+#eureka:
+#  client:
+#    register-with-eureka: false
+#    fetch-registry: false
+#  server:
+#    enable-self-preservation: false
+#
+## Актуатори
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: "*"
+#  endpoint:
+#    health:
+#      show-details: always
+#

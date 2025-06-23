@@ -1,21 +1,23 @@
-spring:
-  application:
-    name: api-gateway
+# PURPOSE: Fallback configuration when config-server is unavailable (а поки що все коментую тут)
 
-  config:
-    import: "configserver:http://config-user:config-pass@localhost:8888"
-
-# Eureka client
-eureka:
-  client:
-    service-url:
-      defaultZone: http://eureka:eureka@localhost:8761/eureka/
-  instance:
-    prefer-ip-address: true
-
-# Актуатори
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "*"
+#spring:
+#  application:
+#    name: api-gateway
+#
+#  config:
+#    import: "configserver:http://config-user:config-pass@localhost:8888"  # → а це не потрібно з Spring Boot 2.4+
+#
+## Eureka client
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: http://eureka:eureka@localhost:8761/eureka/
+#  instance:
+#    prefer-ip-address: true
+#
+## Актуатори
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: "*"

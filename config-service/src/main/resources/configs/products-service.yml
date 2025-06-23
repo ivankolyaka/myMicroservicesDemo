@@ -29,3 +29,6 @@ spring:
       properties:
         spring.json.type.mapping: productCreated:com.ivankolyaka.demo.products.event.ProductCreatedEvent,productUpdated:com.ivankolyaka.demo.products.event.ProductUpdatedEvent
 
+
+
+

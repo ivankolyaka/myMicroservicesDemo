@@ -1,10 +1,23 @@
-server:
-  port: 8761
+# Discovery (Eureka) server буду використовувати незалежно (без конфіг сервере), тому коментую
 
-eureka:
-  client:
-    register-with-eureka: false
-    fetch-registry: false
-  server:
-    enable-self-preservation: false
-    eviction-interval-timer-in-ms: 5000
+#server:
+#  port: 8761
+#
+## Актуатори
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: "*"
+#  endpoint:
+#    health:
+#      show-details: always
+
+
+#eureka:
+#  client:
+#    register-with-eureka: false
+#    fetch-registry: false
+#  server:
+#    enable-self-preservation: false
+#    eviction-interval-timer-in-ms: 5000

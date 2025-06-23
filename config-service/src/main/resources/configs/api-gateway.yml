@@ -68,6 +68,16 @@ spring:
           issuer-uri: http://localhost:8080/realms/microservices-realm
           jwk-set-uri: http://localhost:8080/realms/microservices-realm/protocol/openid-connect/certs
 
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    gateway:
+      enabled: true
+
 logging:
   level:
     org.springframework.security: DEBUG
