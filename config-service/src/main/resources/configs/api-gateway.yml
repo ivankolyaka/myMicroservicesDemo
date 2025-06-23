@@ -75,8 +75,8 @@ management:
       exposure:
         include: "*"
   endpoint:
-    gateway:
-      enabled: true
+    health:
+      show-details: always
 
 logging:
   level:
