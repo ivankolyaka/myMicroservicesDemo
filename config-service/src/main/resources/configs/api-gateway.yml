@@ -20,17 +20,22 @@ spring:
             - TokenRelay=
 
           routes: # Маршрути для мікросервісів
-            - id: products-service
+            - id: products-service  # унікальний ідентифікатор маршруту, а PRODUCTS-SERVICE - зареєстроване в Eureka імя
               uri: lb://PRODUCTS-SERVICE  # uri: http://localhost:8001  # Direct URL as fallback
-              predicates:
+              # lb:// означає, що використовується балансувальник навантаження (load balancer), тобто Gateway не знає
+              # конкретного хоста, а делегує це завдання механізму, як-от Spring Cloud LoadBalancer або Eureka.
+              predicates: # Список умов (предикатів), за якими визначається, чи повинен запит відповідати цьому маршруту
                 - Path=/api/products/**
               filters:
-                - TokenRelay=
+                - StripPrefix=2 # Видаляє перші 2 частини шляху (/api і /products)
+                - TokenRelay= # бере токен і переадресовує(relay) його до downstream-сервісу, до якого перенаправляється запит.
+
             - id: consumers-service
               uri: lb://CONSUMERS-SERVICE
               predicates:
                 - Path=/api/consumers/**
               filters:
+                - StripPrefix=2
                 - TokenRelay=
 
 

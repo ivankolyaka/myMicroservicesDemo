@@ -54,7 +54,7 @@ public class SecurityConfig {
                         .anyExchange().authenticated()
                 )
 
-                // OAuth2 Login через Keycloak
+                // OAuth2 Login через Keycloak (форма логіна, для браузерного тестування і роботи!)
                 .oauth2Login(oauth2 -> oauth2
                         .authorizationRequestResolver(
                                 new CustomAuthorizationRequestResolver(clientRegistrationRepository)

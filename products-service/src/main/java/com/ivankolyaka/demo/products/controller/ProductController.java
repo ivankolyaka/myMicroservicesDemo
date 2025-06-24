@@ -23,8 +23,9 @@ import java.util.List;
  * REST контролер для управління продуктами.
  * Реалізує CRUD операції з контролем доступу на основі ролей
  */
+//@RequestMapping("/api/products")
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/")
 @RequiredArgsConstructor
 @Slf4j
 public class ProductController {
@@ -33,6 +34,7 @@ public class ProductController {
     private WebClient webClient;
 
 //    @PreAuthorize("hasAuthority('mngr_role')")
+
     @PreAuthorize("hasAnyRole('wrk_role', 'mngr_role')")
     @GetMapping("/getDemoInfo")
     public String getDemoInfo() {

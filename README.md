@@ -22,8 +22,8 @@
 ## Технології
 
 - Java 21
-- Spring Boot 3.3.5
-- Spring Cloud 2023.0.3
+- Spring Boot 3.5.3
+- Spring Cloud 2025.0.0
 - MapStruct для маппінгу DTO
 - Flyway для міграцій БД
 - OAuth2/OIDC через Keycloak
@@ -90,6 +90,14 @@ mvn spring-boot:run
 - Products DB: localhost:5451/DemoProductsDB (products_user/products_pass)
 - Consumers DB: localhost:5452/DemoConsumersDB (consumers_user/consumers_pass)
 
+### Config Server: 
+http://localhost:8888/actuator/health
+
+### Перевірка Health endpoints 
+GET http://localhost:8001/actuator/health  # Products Service
+GET http://localhost:8002/actuator/health  # Consumers Service  
+GET http://localhost:8000/actuator/health  # API Gateway
+
 ## API Endpoints
 
 ### Products Service (через API Gateway):
@@ -134,6 +142,10 @@ curl -X POST http://localhost:8000/api/products \
     "productDescription": "Latest model laptop"
   }'
 ```
+
+### 3 .Перевір Kafka events
+Після створення продукту перевір Kafka UI на http://localhost:8090 - там мають з'явитися події product-created.
+
 
 ## Особливості реалізації
 
@@ -200,11 +212,7 @@ Thumbs.db
 docker/postgres_*_data/
 
 // ========== Інструкція для створення ZIP архіву ==========
-# Інструкція для створення ZIP архіву проекту
-
-1. Створіть кореневу папку `myMicroservicesDemo`
-
-2. Створіть наступну структуру папок:
+#  структуру папок:
 ```
 myMicroservicesDemo/
 ├── docker/
@@ -235,12 +243,6 @@ myMicroservicesDemo/
             └── db/migration/
 ```
 
-3. Скопіюйте всі файли згідно з наданою структурою
-
-4. Створіть ZIP архів:
-```bash
-zip -r myMicroservicesDemo.zip myMicroservicesDemo/
-```
 
 ## Примітки
 
@@ -248,3 +250,5 @@ zip -r myMicroservicesDemo.zip myMicroservicesDemo/
 - Для production використання необхідно змінити паролі та секрети
 - Рекомендується використовувати Docker volumes для збереження даних БД
 - Для кращої продуктивності можна збільшити кількість партицій Kafka та реплік
+
+
