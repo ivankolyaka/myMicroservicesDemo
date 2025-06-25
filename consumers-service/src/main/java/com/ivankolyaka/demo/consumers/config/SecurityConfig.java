@@ -47,11 +47,11 @@ public class SecurityConfig {
         return converter;
     }
 
-    @Bean
-    public JwtDecoder jwtDecoder() {
-        return NimbusJwtDecoder.withIssuerLocation(
-                "http://localhost:8080/realms/microservices-realm"
-        ).build();
-    }
+//    @Bean
+//    public JwtDecoder jwtDecoder() {
+//        return NimbusJwtDecoder.withIssuerLocation(
+//                "http://localhost:8080/realms/microservices-realm"
+//        ).build();
+//    }
 }
 

@@ -126,11 +126,16 @@ curl -X POST http://localhost:8080/realms/microservices-realm/protocol/openid-co
   -d "username=Manager1" \
   -d "password=manager123"
 ```
+з Windows Powershell:
+&curl.exe -X POST http://localhost:8080/realms/microservices-realm/protocol/openid-connect/token -H "Content-Type: application/x-www-form-urlencoded" -d "client_id=microservices-client" -d "client_secret=YourClientSecret" -d "grant_type=password" -d "username=Manager1" -d "password=manager123"
 
 ### 2. Використання API:
 ```bash
 # Отримати всі продукти
 curl -H "Authorization: Bearer {TOKEN}" http://localhost:8000/api/products
+
+з Windows Powershell:
+&curl.exe -H "Authorization: Bearer {TOKEN}" http://localhost:8000/api/products
 
 # Створити новий продукт
 curl -X POST http://localhost:8000/api/products \
@@ -142,6 +147,8 @@ curl -X POST http://localhost:8000/api/products \
     "productDescription": "Latest model laptop"
   }'
 ```
+з Windows Powershell:
+&curl.exe  - тут проблеми з кавичками, тому мабуть через postman краще (або використовувати json файл для імпорту і зазначати в параметрах)
 
 ### 3 .Перевір Kafka events
 Після створення продукту перевір Kafka UI на http://localhost:8090 - там мають з'явитися події product-created.
@@ -211,7 +218,6 @@ Thumbs.db
 # Docker volumes
 docker/postgres_*_data/
 
-// ========== Інструкція для створення ZIP архіву ==========
 #  структуру папок:
 ```
 myMicroservicesDemo/
@@ -251,4 +257,6 @@ myMicroservicesDemo/
 - Рекомендується використовувати Docker volumes для збереження даних БД
 - Для кращої продуктивності можна збільшити кількість партицій Kafka та реплік
 
-
+Перевірити порти (netstat -an | findstr :8001)
+Перевірити логи консолі IntelliJ
+Перевірити статус Kafka: docker-compose logs kafka
