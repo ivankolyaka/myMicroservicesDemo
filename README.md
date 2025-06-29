@@ -29,50 +29,14 @@
 - OAuth2/OIDC через Keycloak
 - Apache Kafka для event-driven архітектури
 
-## Запуск проекту
-
-### 1. Запуск інфраструктури:
-```bash
-cd docker
-docker-compose up -d
-```
-
-### 2. Збірка проекту:
-```bash
-mvn clean install
-```
-
-### 3. Запуск сервісів (в окремих терміналах):
-```bash
-# Config Service (запустити першим)
-cd config-service
-mvn spring-boot:run
-
-# Discovery Service
-cd discovery-service
-mvn spring-boot:run
-
-# API Gateway
-cd api-gateway
-mvn spring-boot:run
-
-# Products Service
-cd products-service
-mvn spring-boot:run
-
-# Consumers Service
-cd consumers-service
-mvn spring-boot:run
-```
-
 ## Доступи
 
 ### Keycloak:
 - URL: http://localhost:8080
 - Admin: admin / admin
 - Users:
-    - Worker1 / worker123 (роль: wrk_role)
-    - Manager1 / manager123 (роль: mngr_role)
+  - Worker1 / worker123 (роль: wrk_role)
+  - Manager1 / manager123 (роль: mngr_role)
 
 ### Eureka Dashboard:
 - URL: http://localhost:8761
@@ -90,10 +54,10 @@ mvn spring-boot:run
 - Products DB: localhost:5451/DemoProductsDB (products_user/products_pass)
 - Consumers DB: localhost:5452/DemoConsumersDB (consumers_user/consumers_pass)
 
-### Config Server: 
+### Config Server:
 http://localhost:8888/actuator/health
 
-### Перевірка Health endpoints 
+### Перевірка Health endpoints
 GET http://localhost:8001/actuator/health  # Products Service
 GET http://localhost:8002/actuator/health  # Consumers Service  
 GET http://localhost:8000/actuator/health  # API Gateway
@@ -126,17 +90,12 @@ curl -X POST http://localhost:8080/realms/microservices-realm/protocol/openid-co
   -d "username=Manager1" \
   -d "password=manager123"
 ```
-з Windows Powershell:
-&curl.exe -X POST http://localhost:8080/realms/microservices-realm/protocol/openid-connect/token -H "Content-Type: application/x-www-form-urlencoded" -d "client_id=microservices-client" -d "client_secret=YourClientSecret" -d "grant_type=password" -d "username=Manager1" -d "password=manager123"
-
 ### 2. Використання API:
 ```bash
 # Отримати всі продукти
 curl -H "Authorization: Bearer {TOKEN}" http://localhost:8000/api/products
-
-з Windows Powershell:
-&curl.exe -H "Authorization: Bearer {TOKEN}" http://localhost:8000/api/products
-
+```
+```bash
 # Створити новий продукт
 curl -X POST http://localhost:8000/api/products \
   -H "Authorization: Bearer {TOKEN}" \
@@ -147,11 +106,10 @@ curl -X POST http://localhost:8000/api/products \
     "productDescription": "Latest model laptop"
   }'
 ```
-з Windows Powershell:
-&curl.exe  - тут проблеми з кавичками, тому мабуть через postman краще (або використовувати json файл для імпорту і зазначати в параметрах)
-
-### 3 .Перевір Kafka events
+### 3. Перевір Kafka events
 Після створення продукту перевір Kafka UI на http://localhost:8090 - там мають з'явитися події product-created.
+
+### 4. Тестування через фронтенд додаток(my-next-demo-react) на React.js, Typescryp, TailwindCss (буде виконуватись окремо, в рамках тестування фронтенд додатку "my-next-demo-react").
 
 
 ## Особливості реалізації
@@ -161,7 +119,7 @@ curl -X POST http://localhost:8000/api/products \
 3. **Синхронізація**: Consumers Service підписується на події та синхронізує локальні копії продуктів
 4. **Resilience**: Кожен сервіс має власну БД для автономності
 5. **Service Discovery**: Динамічне виявлення сервісів через Eureka
-6. **Configuration**: Централізована конфігурація через Config Service
+6. **Configuration**: Централізована конфігурація через Config Service (крім Eureka)
 
 ## Структура БД
 
@@ -174,51 +132,29 @@ curl -X POST http://localhost:8000/api/products \
 - t_products_copy - локальна копія продуктів
 - tx_products_consumers - зв'язки продукт-споживач
 
-// ========== .gitignore ==========
-# Compiled class file
-*.class
 
-# Log file
-*.log
 
-# Package Files
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
+# Примітки
+Разом з фронтендом додаток матиме таку архітектуру безпеки (на прикладі одного сервісу):
 
-# Maven
-target/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
-release.properties
-dependency-reduced-pom.xml
-buildNumber.properties
-.mvn/timing.properties
-.mvn/wrapper/maven-wrapper.jar
+React (localhost:3000)
+│
+▼
+API Gateway (localhost:8000) ←── OIDC Keycloak (localhost:8080)
+│
+▼
+Product Service (localhost:8001)
 
-# IDE files
-.idea/
-*.iml
-*.iws
-.project
-.classpath
-.settings/
-.vscode/
+spring cloud API-Gateway сервіс (localhos:8000) - єдина точка входу, маршрутизація, безпека(OIDC-Keycloak(localhos:8080));
+бекенд сервіс - ProductService(localhos:8001);
+фронтенд на React+Typescript (localhos:3000)
+API-Gateway: забезпечує спочатку перенаправлення на форму логіну до сервера авторизації, потім прийом запитів і автоматичне
+направлення токену в заголовках цих запитів до інших сервісів (наприклад до Products-service),
+потім отримання відповіді і перенаправлення користувачу.
 
-# OS files
-.DS_Store
-Thumbs.db
 
-# Docker volumes
-docker/postgres_*_data/
 
-#  структуру папок:
+#  спрощена структуру папок:
 ```
 myMicroservicesDemo/
 ├── docker/
@@ -248,15 +184,3 @@ myMicroservicesDemo/
         └── resources/
             └── db/migration/
 ```
-
-
-## Примітки
-
-- Переконайтеся, що всі порти (8080, 8761, 8888, 8000, 8001, 8002, 5432, 5433, 9092, 8090, 5050) вільні
-- Для production використання необхідно змінити паролі та секрети
-- Рекомендується використовувати Docker volumes для збереження даних БД
-- Для кращої продуктивності можна збільшити кількість партицій Kafka та реплік
-
-Перевірити порти (netstat -an | findstr :8001)
-Перевірити логи консолі IntelliJ
-Перевірити статус Kafka: docker-compose logs kafka
