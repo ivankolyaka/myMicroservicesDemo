@@ -33,22 +33,36 @@ public class SecurityConfig {
                 // Вимикаємо CSRF для REST API
                 .csrf(csrf -> csrf.disable())
 
+                // Дозволяємо CORS - важливо для роботи з React фронтендом
+                .cors(Customizer.withDefaults())
+
                 // Налаштування авторизації
                 .authorizeExchange(exchanges -> exchanges
                         // Публічні endpoints
                         .pathMatchers("/actuator/**", "/", "/login**", "/error**").permitAll()
 
-                        // Products endpoints - доступ для всіх авторизованих
-                        .pathMatchers("/api/products/api/products").hasAnyRole("wrk_role", "mngr_role")
+                        // Тестові endpoints для перевіки доступності API Gateway (додамо контролер TestController)
+                        .pathMatchers("/api/test/ping").permitAll()
+                        .pathMatchers("/api/test/protected").hasAnyRole("wrk_role", "mngr_role")
+
+                        // OPTIONS запити для CORS preflight - дозволяємо всім (використовується для CORS)
+                        .pathMatchers("OPTIONS", "/**").permitAll()
+
+                        // Products endpoints - GET доступ для всіх авторизованих
+                        .pathMatchers("GET", "/api/products/**").hasAnyRole("wrk_role", "mngr_role")
 
                         // Products модифікація - тільки для менеджерів
-                        .pathMatchers("/api/products/api/products/**").hasRole("mngr_role")
+                        .pathMatchers("POST", "/api/products/**").hasRole("mngr_role")
+                        .pathMatchers("PUT", "/api/products/**").hasRole("mngr_role")
+                        .pathMatchers("DELETE", "/api/products/**").hasRole("mngr_role")
 
-                        // Consumers endpoints - доступ для всіх авторизованих
-                        .pathMatchers("/api/consumers/api/consumers").hasAnyRole("wrk_role", "mngr_role")
+                        // Consumers endpoints - GET доступ для всіх авторизованих
+                        .pathMatchers("GET", "/api/consumers/**").hasAnyRole("wrk_role", "mngr_role")
 
                         // Consumers модифікація - тільки для менеджерів
-                        .pathMatchers("/api/consumers/api/consumers/**").hasRole("mngr_role")
+                        .pathMatchers("POST", "/api/consumers/**").hasRole("mngr_role")
+                        .pathMatchers("PUT", "/api/consumers/**").hasRole("mngr_role")
+                        .pathMatchers("DELETE", "/api/consumers/**").hasRole("mngr_role")
 
                         // Всі інші запити вимагають аутентифікації
                         .anyExchange().authenticated()

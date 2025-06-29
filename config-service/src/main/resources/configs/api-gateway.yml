@@ -4,8 +4,29 @@ server:
 spring:
   cloud:
     gateway:
-#      default-filters:
+      # Глобальні CORS налаштування
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:3000"
+              - "http://127.0.0.1:3000"
+              - "https://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+            maxAge: 3600
+
+      #      default-filters:
 #        - TokenRelay=  # Використовуємо вбудований фільтр (вже буде в розділі webflux)
+
 
       server:
         webflux:
