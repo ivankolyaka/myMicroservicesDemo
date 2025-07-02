@@ -23,9 +23,10 @@ import java.util.List;
  * REST контролер для управління продуктами.
  * Реалізує CRUD операції з контролем доступу на основі ролей
  */
-//@RequestMapping("/api/products")
-@RestController
+
+//@RequestMapping("/products")
 @RequestMapping("/")
+@RestController
 @RequiredArgsConstructor
 @Slf4j
 public class ProductController {
@@ -75,7 +76,7 @@ public class ProductController {
      */
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('wrk_role', 'mngr_role')")
-    public ResponseEntity<ProductDto> getProductById(@PathVariable Long id) {
+    public ResponseEntity<ProductDto> getProductById(@PathVariable("id") Long id) {
         log.info("REST request to get product: {}", id);
         ProductDto product = productService.getProductById(id);
         return ResponseEntity.ok(product);
@@ -100,7 +101,7 @@ public class ProductController {
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('mngr_role')")
     public ResponseEntity<ProductDto> updateProduct(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody ProductDto updateDto) {
         log.info("REST request to update product: {}", id);
         ProductDto updatedProduct = productService.updateProduct(id, updateDto);
@@ -113,7 +114,7 @@ public class ProductController {
      */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('mngr_role')")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable("id") Long id) {
         log.info("REST request to delete product: {}", id);
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
@@ -125,7 +126,7 @@ public class ProductController {
      */
     @GetMapping("/by-type/{typeId}")
     @PreAuthorize("hasAnyRole('wrk_role', 'mngr_role')")
-    public ResponseEntity<List<ProductDto>> getProductsByType(@PathVariable Long typeId) {
+    public ResponseEntity<List<ProductDto>> getProductsByType(@PathVariable("typeId") Long typeId) {
         log.info("REST request to get products by type: {}", typeId);
         List<ProductDto> products = productService.getProductsByType(typeId);
         return ResponseEntity.ok(products);

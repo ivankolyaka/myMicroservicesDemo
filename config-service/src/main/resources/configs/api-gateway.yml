@@ -48,7 +48,7 @@ spring:
               predicates: # Список умов (предикатів), за якими визначається, чи повинен запит відповідати цьому маршруту
                 - Path=/api/products/**
               filters:
-                - StripPrefix=2 # Видаляє перші 2 частини шляху (/api і /products)
+                - StripPrefix=2 # 2 -Видаляє перші 2 частини шляху (/api і /products) 1- видаляє лише /api
                 - TokenRelay= # бере токен і переадресовує(relay) його до downstream-сервісу, до якого перенаправляється запит.
 
             - id: consumers-service
@@ -65,7 +65,7 @@ spring:
   # OAuth2 конфігурація
   security:
     oauth2:
-      client:
+      client: # Налаштування OAuth2 клієнта для інтеграції з Keycloak приберу, бо клієнт буде в фронтенді?
         registration:
           keycloak:
             client-id: microservices-client
@@ -94,7 +94,7 @@ spring:
           issuer-uri: http://localhost:8080/realms/microservices-realm
           jwk-set-uri: http://localhost:8080/realms/microservices-realm/protocol/openid-connect/certs
 
-
+# Management endpoints and health checks (for monitoring by Actuator)
 management:
   endpoints:
     web:
@@ -104,6 +104,7 @@ management:
     health:
       show-details: always
 
+# Logging configuration
 logging:
   level:
     org.springframework.security: DEBUG
