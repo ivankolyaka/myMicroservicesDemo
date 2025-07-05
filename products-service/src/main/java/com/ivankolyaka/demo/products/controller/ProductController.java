@@ -1,5 +1,6 @@
 package com.ivankolyaka.demo.products.controller;
 
+import com.ivankolyaka.demo.products.client.ConsumersServiceClient;
 import com.ivankolyaka.demo.products.dto.ConsumerDto;
 import com.ivankolyaka.demo.products.dto.CreateProductDto;
 import com.ivankolyaka.demo.products.dto.ProductDto;
@@ -23,15 +24,14 @@ import java.util.List;
  * REST контролер для управління продуктами.
  * Реалізує CRUD операції з контролем доступу на основі ролей
  */
-
-//@RequestMapping("/products")
-@RequestMapping("/")
 @RestController
+@RequestMapping("/")
 @RequiredArgsConstructor
 @Slf4j
 public class ProductController {
 
     private final ProductService productService;
+    private final ConsumersServiceClient consumersServiceClient;
     private WebClient webClient;
 
 //    @PreAuthorize("hasAuthority('mngr_role')")
@@ -131,5 +131,21 @@ public class ProductController {
         List<ProductDto> products = productService.getProductsByType(typeId);
         return ResponseEntity.ok(products);
     }
-}
 
+    /**
+     * Отримання споживачів для конкретного продукту
+     * Доступно для користувачів з ролями wrk_role та mngr_role
+     */
+    @GetMapping("/{idProduct}/consumers")
+    @PreAuthorize("hasAnyRole('wrk_role', 'mngr_role')")
+    public ResponseEntity<List<ConsumerDto>> getConsumersByProductId(@PathVariable("idProduct") Long idProduct) {
+        log.info("REST request to get consumers for product: {}", idProduct);
+
+        // Спочатку перевіряємо, чи існує продукт
+        productService.getProductById(idProduct);
+
+        // Отримуємо споживачів через Feign клієнт
+        List<ConsumerDto> consumers = consumersServiceClient.getConsumersByProductId(idProduct);
+        return ResponseEntity.ok(consumers);
+    }
+}
