@@ -13,7 +13,7 @@ spring:
     url: jdbc:postgresql://localhost:5452/DemoConsumersDB
     username: consumers_user
     password: consumers_pass
-    driver-class-n: org.postgresql.Driver
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
@@ -38,3 +38,24 @@ spring:
       properties:
         spring.json.trusted.packages: "*"
         spring.json.type.mapping: productCreated:com.ivankolyaka.demo.consumers.event.ProductCreatedEvent,productUpdated:com.ivankolyaka.demo.consumers.event.ProductUpdatedEvent
+
+# Prometheus metrics configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}

@@ -98,3 +98,22 @@ client_id=microservices-client&client_secret=YourClientSecret&grant_type=passwor
 # - При відкритому Circuit Breaker: HTTP 503 з fallback повідомленням
 # - При закритому Circuit Breaker: нормальні відповіді від сервісів
 # - Метрики показують кількість викликів, відмов, стан Circuit Breaker'а
+
+
+# Основний сценарій тестування Circuit Breaker'ів в API Gateway
+# 1. Перевірте стан Circuit Breaker'ів
+#GET /api/circuit-breaker/status
+
+# 2. Примусово відкрийте Circuit Breaker
+#POST /api/circuit-breaker/force-open/products-cb
+#
+## 3. Спробуйте доступ до Products Service
+#GET /api/products
+## → Отримаєте fallback відповідь HTTP 503
+#
+## 4. Закрийте Circuit Breaker
+#POST /api/circuit-breaker/force-close/products-cb
+#
+## 5. Знову спробуйте доступ
+#GET /api/products
+## → Нормальна робота сервісу

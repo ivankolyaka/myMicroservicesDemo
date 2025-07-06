@@ -1,5 +1,6 @@
 package com.ivankolyaka.demo.products.service;
 
+import com.ivankolyaka.demo.products.config.CustomMetrics;
 import com.ivankolyaka.demo.products.dto.CreateProductDto;
 import com.ivankolyaka.demo.products.dto.ProductDto;
 import com.ivankolyaka.demo.products.entity.Product;
@@ -9,6 +10,7 @@ import com.ivankolyaka.demo.products.exception.ResourceNotFoundException;
 import com.ivankolyaka.demo.products.mapper.ProductMapper;
 import com.ivankolyaka.demo.products.repository.ProductRepository;
 import com.ivankolyaka.demo.products.repository.ProductTypeRepository;
+import io.micrometer.core.instrument.Timer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -31,6 +33,7 @@ public class ProductService {
     private final ProductTypeRepository productTypeRepository;
     private final ProductMapper productMapper;
     private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final CustomMetrics customMetrics;
 
     private static final String PRODUCT_TOPIC = "product-events";
 
@@ -60,25 +63,36 @@ public class ProductService {
     public ProductDto createProduct(CreateProductDto createDto) {
         log.debug("Creating new product: {}", createDto.getProductName());
 
-        // Перевірка існування типу продукту
-        if (!productTypeRepository.existsById(createDto.getProductTypeId())) {
-            throw new ResourceNotFoundException("Product type not found with id: " + createDto.getProductTypeId());
+        // Початок вимірювання часу створення
+        Timer.Sample timer = customMetrics.startProductCreationTimer();
+
+        try {
+            // Перевірка існування типу продукту
+            if (!productTypeRepository.existsById(createDto.getProductTypeId())) {
+                throw new ResourceNotFoundException("Product type not found with id: " + createDto.getProductTypeId());
+            }
+
+            Product product = productMapper.toEntity(createDto);
+            Product savedProduct = productRepository.save(product);
+
+            // Завантаження зв'язаного типу продукту
+            savedProduct = productRepository.findById(savedProduct.getIdProduct())
+                    .orElseThrow(() -> new IllegalStateException("Just saved product not found"));
+
+            ProductDto productDto = productMapper.toDto(savedProduct);
+
+            // Відправка події в Kafka
+            sendProductCreatedEvent(productDto);
+
+            // Інкремент метрики
+            customMetrics.incrementProductCreated();
+
+            log.info("Product created successfully with id: {}", savedProduct.getIdProduct());
+            return productDto;
+        } finally {
+            // Завершення вимірювання часу
+            timer.stop();
         }
-
-        Product product = productMapper.toEntity(createDto);
-        Product savedProduct = productRepository.save(product);
-
-        // Завантаження зв'язаного типу продукту
-        savedProduct = productRepository.findById(savedProduct.getIdProduct())
-                .orElseThrow(() -> new IllegalStateException("Just saved product not found"));
-
-        ProductDto productDto = productMapper.toDto(savedProduct);
-
-        // Відправка події в Kafka
-        sendProductCreatedEvent(productDto);
-
-        log.info("Product created successfully with id: {}", savedProduct.getIdProduct());
-        return productDto;
     }
 
     /**
@@ -88,30 +102,41 @@ public class ProductService {
     public ProductDto updateProduct(Long id, ProductDto updateDto) {
         log.debug("Updating product with id: {}", id);
 
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        // Початок вимірювання часу оновлення
+        Timer.Sample timer = customMetrics.startProductUpdateTimer();
 
-        // Перевірка існування типу продукту якщо він змінюється
-        if (!product.getProductTypeId().equals(updateDto.getProductTypeId())) {
-            if (!productTypeRepository.existsById(updateDto.getProductTypeId())) {
-                throw new ResourceNotFoundException("Product type not found with id: " + updateDto.getProductTypeId());
+        try {
+            Product product = productRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+
+            // Перевірка існування типу продукту якщо він змінюється
+            if (!product.getProductTypeId().equals(updateDto.getProductTypeId())) {
+                if (!productTypeRepository.existsById(updateDto.getProductTypeId())) {
+                    throw new ResourceNotFoundException("Product type not found with id: " + updateDto.getProductTypeId());
+                }
             }
+
+            productMapper.updateEntityFromDto(updateDto, product);
+            Product updatedProduct = productRepository.save(product);
+
+            // Завантаження оновленого продукту з типом
+            updatedProduct = productRepository.findById(updatedProduct.getIdProduct())
+                    .orElseThrow(() -> new IllegalStateException("Just updated product not found"));
+
+            ProductDto productDto = productMapper.toDto(updatedProduct);
+
+            // Відправка події в Kafka
+            sendProductUpdatedEvent(productDto);
+
+            // Інкремент метрики
+            customMetrics.incrementProductUpdated();
+
+            log.info("Product updated successfully with id: {}", id);
+            return productDto;
+        } finally {
+            // Завершення вимірювання часу
+            timer.stop();
         }
-
-        productMapper.updateEntityFromDto(updateDto, product);
-        Product updatedProduct = productRepository.save(product);
-
-        // Завантаження оновленого продукту з типом
-        updatedProduct = productRepository.findById(updatedProduct.getIdProduct())
-                .orElseThrow(() -> new IllegalStateException("Just updated product not found"));
-
-        ProductDto productDto = productMapper.toDto(updatedProduct);
-
-        // Відправка події в Kafka
-        sendProductUpdatedEvent(productDto);
-
-        log.info("Product updated successfully with id: {}", id);
-        return productDto;
     }
 
     /**
@@ -125,6 +150,10 @@ public class ProductService {
         }
 
         productRepository.deleteById(id);
+
+        // Інкремент метрики
+        customMetrics.incrementProductDeleted();
+
         log.info("Product deleted successfully with id: {}", id);
     }
 

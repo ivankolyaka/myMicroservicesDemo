@@ -38,6 +38,7 @@
         <flyway.version>10.19.0</flyway.version>
         <keycloak.version>25.0.6</keycloak.version>
         <kafka.version>3.8.1</kafka.version>
+        <micrometer.version>1.12.0</micrometer.version>
     </properties>
 
 
@@ -92,6 +93,13 @@
                 <artifactId>keycloak-spring-boot-starter</artifactId>
                 <version>${keycloak.version}</version>
             </dependency>
+
+            <!-- Micrometer для Prometheus -->
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-registry-prometheus</artifactId>
+                <version>${micrometer.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -112,6 +120,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
     </dependencies>
 
