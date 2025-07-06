@@ -50,6 +50,10 @@ spring:
               filters:
                 - StripPrefix=2 # 2 -Видаляє перші 2 частини шляху (/api і /products) 1- видаляє лише /api
                 - TokenRelay= # бере токен і переадресовує(relay) його до downstream-сервісу, до якого перенаправляється запит.
+                - name: CircuitBreaker
+                  args:
+                    name: products-cb
+                    fallbackUri: forward:/fallback/products
 
             - id: consumers-service
               uri: lb://CONSUMERS-SERVICE
@@ -58,9 +62,10 @@ spring:
               filters:
                 - StripPrefix=2
                 - TokenRelay=
-
-
-
+                - name: CircuitBreaker
+                  args:
+                    name: consumers-cb
+                    fallbackUri: forward:/fallback/consumers
 
   # OAuth2 конфігурація
   security:
@@ -94,6 +99,41 @@ spring:
           issuer-uri: http://localhost:8080/realms/microservices-realm
           jwk-set-uri: http://localhost:8080/realms/microservices-realm/protocol/openid-connect/certs
 
+# Circuit Breaker конфігурація Resilience4j
+resilience4j:
+  circuitbreaker:
+    instances:
+      products-cb:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+          - org.springframework.web.client.ResourceAccessException
+      consumers-cb:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+          - org.springframework.web.client.ResourceAccessException
+  timelimiter:
+    instances:
+      products-cb:
+        timeout-duration: 10s
+      consumers-cb:
+        timeout-duration: 10s
+
 # Management endpoints and health checks (for monitoring by Actuator)
 management:
   endpoints:
@@ -103,6 +143,9 @@ management:
   endpoint:
     health:
       show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
 
 # Logging configuration
 logging:

@@ -1,0 +1,100 @@
+### Circuit Breaker Testing для API Gateway
+### Цей файл містить HTTP запити для тестування Circuit Breaker функціональності
+
+### 1. Перевірка стану всіх Circuit Breaker'ів (потрібен Manager токен)
+GET http://localhost:8000/api/circuit-breaker/status
+Authorization: Bearer {{manager_token}}
+
+### 2. Перевірка конкретного Circuit Breaker'а - Products
+GET http://localhost:8000/api/circuit-breaker/status/products-cb
+Authorization: Bearer {{manager_token}}
+
+### 3. Перевірка конкретного Circuit Breaker'а - Consumers
+GET http://localhost:8000/api/circuit-breaker/status/consumers-cb
+Authorization: Bearer {{manager_token}}
+
+### 4. Інформація про Circuit Breaker endpoints
+GET http://localhost:8000/api/test/circuit-breaker-info
+Authorization: Bearer {{worker_token}}
+
+### 5. Тестування нормальної роботи Products Service
+GET http://localhost:8000/api/products
+Authorization: Bearer {{worker_token}}
+
+### 6. Тестування нормальної роботи Consumers Service
+GET http://localhost:8000/api/consumers
+Authorization: Bearer {{worker_token}}
+
+### 7. Симуляція помилки 500 (для тригера Circuit Breaker)
+GET http://localhost:8000/api/test/simulate-error/500
+Authorization: Bearer {{manager_token}}
+
+### 8. Симуляція помилки 503 (Service Unavailable)
+GET http://localhost:8000/api/test/simulate-error/503
+Authorization: Bearer {{manager_token}}
+
+### 9. Симуляція таймауту (спричинить Circuit Breaker відкриття)
+GET http://localhost:8000/api/test/simulate-error/timeout
+Authorization: Bearer {{manager_token}}
+
+### 10. Примусове відкриття Products Circuit Breaker
+POST http://localhost:8000/api/circuit-breaker/force-open/products-cb
+Authorization: Bearer {{manager_token}}
+
+### 11. Після відкриття - спроба доступу до Products (має показати fallback)
+GET http://localhost:8000/api/products
+Authorization: Bearer {{worker_token}}
+
+### 12. Примусове закриття Products Circuit Breaker
+POST http://localhost:8000/api/circuit-breaker/force-close/products-cb
+Authorization: Bearer {{manager_token}}
+
+### 13. Скидання метрик Circuit Breaker'а
+POST http://localhost:8000/api/circuit-breaker/reset/products-cb
+Authorization: Bearer {{manager_token}}
+
+### 14. Перевірка Actuator health endpoints
+GET http://localhost:8000/actuator/health
+Accept: application/json
+
+### 15. Специфічна перевірка Circuit Breakers через Actuator
+GET http://localhost:8000/actuator/health/circuitbreakers
+Accept: application/json
+
+### 16. Метрики Circuit Breaker'ів
+GET http://localhost:8000/actuator/metrics/resilience4j.circuitbreaker.calls
+Accept: application/json
+
+### 17. Детальні метрики для конкретного Circuit Breaker'а
+GET http://localhost:8000/actuator/metrics/resilience4j.circuitbreaker.calls?tag=name:products-cb
+Accept: application/json
+
+### Отримання токенів для тестування ###
+
+### Отримання токена для Manager1
+POST http://localhost:8080/realms/microservices-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=microservices-client&client_secret=YourClientSecret&grant_type=password&username=Manager1&password=manager123
+
+### Отримання токена для Worker1
+POST http://localhost:8080/realms/microservices-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id=microservices-client&client_secret=YourClientSecret&grant_type=password&username=Worker1&password=worker123
+
+### Інструкції для тестування Circuit Breaker:
+
+# 1. Отримати токени (Manager та Worker)
+# 2. Замінити {{manager_token}} та {{worker_token}} на отримані access_token
+# 3. Перевірити початковий стан: запити 1-6
+# 4. Примусово відкрити Circuit Breaker: запит 10
+# 5. Спробувати доступ до сервісу: запит 11 (має показати fallback)
+# 6. Перевірити стан: запит 2
+# 7. Закрити Circuit Breaker: запит 12
+# 8. Знову перевірити доступ: запит 11 (має працювати нормально)
+
+### Очікувані результати:
+# - При відкритому Circuit Breaker: HTTP 503 з fallback повідомленням
+# - При закритому Circuit Breaker: нормальні відповіді від сервісів
+# - Метрики показують кількість викликів, відмов, стан Circuit Breaker'а
