@@ -91,7 +91,7 @@ public class ProductService {
             return productDto;
         } finally {
             // Завершення вимірювання часу
-            timer.stop();
+            timer.stop(customMetrics.getProductCreationTimer());
         }
     }
 
@@ -135,7 +135,7 @@ public class ProductService {
             return productDto;
         } finally {
             // Завершення вимірювання часу
-            timer.stop();
+            timer.stop(customMetrics.getProductUpdateTimer());
         }
     }
 

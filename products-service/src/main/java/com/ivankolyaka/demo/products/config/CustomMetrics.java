@@ -3,6 +3,7 @@ package com.ivankolyaka.demo.products.config;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -19,8 +20,11 @@ public class CustomMetrics {
     private final Counter productDeletedCounter;
     private final Timer productCreationTimer;
     private final Timer productUpdateTimer;
+    private final MeterRegistry meterRegistry;
 
     public CustomMetrics(MeterRegistry meterRegistry) {
+        this.meterRegistry = meterRegistry;
+
         // Лічильники для CRUD операцій
         this.productCreatedCounter = Counter.builder("products.created.total")
                 .description("Total number of products created")
@@ -79,13 +83,22 @@ public class CustomMetrics {
      * Отримання таймера для створення продукту
      */
     public Timer.Sample startProductCreationTimer() {
-        return Timer.start(productCreationTimer);
+        return Timer.start(meterRegistry);
     }
 
     /**
      * Отримання таймера для оновлення продукту
      */
     public Timer.Sample startProductUpdateTimer() {
-        return Timer.start(productUpdateTimer);
+        return Timer.start(meterRegistry);
     }
+
+    public Timer getProductCreationTimer() {
+        return productCreationTimer; // or whatever the timer field is named
+    }
+
+    public Timer getProductUpdateTimer() {
+        return productUpdateTimer; // or whatever the timer field is named
+    }
+
 }
