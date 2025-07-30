@@ -1,3 +1,4 @@
+
 server:
   port: 8000
 
@@ -5,27 +6,8 @@ spring:
   cloud:
     gateway:
       # Глобальні CORS налаштування
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowedOriginPatterns:
-              - "http://localhost:3000"
-              - "http://127.0.0.1:3000"
-              - "https://localhost:3000"
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - DELETE
-              - OPTIONS
-              - PATCH
-            allowedHeaders:
-              - "*"
-            allowCredentials: true
-            maxAge: 3600
-
       #      default-filters:
-#        - TokenRelay=  # Використовуємо вбудований фільтр (вже буде в розділі webflux)
+      #        - TokenRelay=  # Використовуємо вбудований фільтр (вже буде в розділі webflux)
 
 
       server:
@@ -66,6 +48,24 @@ spring:
                   args:
                     name: consumers-cb
                     fallbackUri: forward:/fallback/consumers
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns:
+                  - "http://localhost:3000"
+                  - "http://127.0.0.1:3000"
+                  - "https://localhost:3000"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                  - PATCH
+                allowedHeaders:
+                  - "*"
+                allowCredentials: true
+                maxAge: 3600
 
   # OAuth2 конфігурація
   security:
@@ -143,12 +143,7 @@ management:
   endpoint:
     health:
       show-details: always
-    prometheus:
-      enabled: true
   metrics:
-    export:
-      prometheus:
-        enabled: true
     distribution:
       percentiles-histogram:
         http.server.requests: true
@@ -157,6 +152,10 @@ management:
   health:
     circuitbreakers:
       enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 
 # Logging configuration
 logging:
