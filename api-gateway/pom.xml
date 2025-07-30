@@ -67,6 +67,12 @@
 
         <!-- Actuator вже є в parent dependencies -->
 
+        <!-- Micrometer для Prometheus -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+
         <!-- Spring Security вже включає webflux security -->
         <!-- НЕ ПОТРІБНО окремо додавати spring-security-webflux -->
 
