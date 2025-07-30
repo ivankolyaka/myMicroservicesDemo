@@ -17,6 +17,8 @@ eureka:
 
 
 # Актуатори
+# Prometheus metrics configuration
+# Management endpoints and health checks (for monitoring by Actuator)
 management:
   endpoints:
     web:
@@ -25,14 +27,19 @@ management:
   endpoint:
     health:
       show-details: always
-    prometheus:
-      enabled: true
   metrics:
-    export:
-      prometheus:
-        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
     tags:
       application: ${spring.application.name}
+  #  health:
+  #    circuitbreakers:
+  #      enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 
 
 
