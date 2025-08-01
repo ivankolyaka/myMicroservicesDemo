@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcReactiveOAuth2UserService;
 import org.springframework.security.oauth2.client.oidc.web.server.logout.OidcClientInitiatedServerLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
@@ -36,6 +37,20 @@ public class SecurityConfig {
                 // Дозволяємо CORS - важливо для роботи з React фронтендом
                 .cors(Customizer.withDefaults())
 
+                // OAuth2 Login через Keycloak (форма логіна, для браузерного тестування і роботи!)
+                .oauth2Login(oauth2 -> oauth2
+                        .authorizationRequestResolver(
+                                new CustomAuthorizationRequestResolver(clientRegistrationRepository)
+                        )
+                )
+
+                // OAuth2 Resource Server для валідації JWT токенів
+                .oauth2ResourceServer(oauth2 -> oauth2
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(new KeycloakJwtAuthenticationConverter())
+                        )
+                )
+
                 // Налаштування авторизації
                 .authorizeExchange(exchanges -> exchanges
                         // Публічні endpoints
@@ -44,6 +59,7 @@ public class SecurityConfig {
                         // Тестові endpoints для перевіки доступності API Gateway (додамо контролер TestController)
                         .pathMatchers("/api/test/ping").permitAll()
                         .pathMatchers("/api/test/protected").hasAnyRole("wrk_role", "mngr_role")
+//                        .pathMatchers("/api/test/user").hasAnyRole("wrk_role", "mngr_role")
 
                         // OPTIONS запити для CORS preflight - дозволяємо всім (використовується для CORS)
                         .pathMatchers("OPTIONS", "/**").permitAll()
@@ -68,19 +84,9 @@ public class SecurityConfig {
                         .anyExchange().authenticated()
                 )
 
-                // OAuth2 Login через Keycloak (форма логіна, для браузерного тестування і роботи!)
-                .oauth2Login(oauth2 -> oauth2
-                        .authorizationRequestResolver(
-                                new CustomAuthorizationRequestResolver(clientRegistrationRepository)
-                        )
-                )
 
-                // OAuth2 Resource Server для валідації JWT токенів
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt
-                                .jwtAuthenticationConverter(new KeycloakJwtAuthenticationConverter())
-                        )
-                )
+
+
 
                 // Налаштування logout
                 .logout(logout -> logout
@@ -93,7 +99,9 @@ public class SecurityConfig {
                 .build();
     }
 
-
+    /**
+     * JWT Decoder для валідації токенів від Keycloak
+     */
     @Bean
     public ReactiveJwtDecoder jwtDecoder() {
         return ReactiveJwtDecoders.fromIssuerLocation("http://localhost:8080/realms/microservices-realm");
@@ -111,4 +119,10 @@ public class SecurityConfig {
         handler.setPostLogoutRedirectUri("{baseUrl}/");
         return handler;
     }
+
+    @Bean
+    public OidcReactiveOAuth2UserService oidcUserService() {
+        return new KeycloakOidcUserService();
+    }
+
 }

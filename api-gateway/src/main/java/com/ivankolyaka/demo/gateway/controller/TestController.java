@@ -3,12 +3,16 @@ package com.ivankolyaka.demo.gateway.controller;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
 
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Тестовий контролер для перевірки CORS та доступності API Gateway
@@ -42,6 +46,47 @@ public class TestController {
             "timestamp", String.valueOf(System.currentTimeMillis())
         ));
     }
+
+
+
+
+    /**
+     * Повертає інформацію про поточного користувача
+     */
+    @GetMapping("/user")
+    public Mono<Map<String, Object>> user(Authentication authentication) {
+        return Mono.just(authentication)
+                .map(auth -> {
+                    String username = auth.getName();
+                    var authorities = auth.getAuthorities().stream()
+                            .map(GrantedAuthority::getAuthority) // лише для отримання назв ролей (інших авторизаційних даних не потрібно)
+                            .collect(Collectors.toList());
+
+                    return Map.of(
+                            "username", username,
+                            "roles", authorities,
+                            "authenticated", auth.isAuthenticated()
+                    );
+                });
+    }
+
+    /**
+     * Endpoint для перевірки статусу аутентифікації
+     */
+    @GetMapping("/auth/status")
+    public Mono<Map<String, Object>> authStatus(Authentication authentication) {
+        if (authentication != null) {
+            return Mono.just(Map.of(
+                    "authenticated", true,
+                    "username", authentication.getName(),
+                    "roles", authentication.getAuthorities() // всі авторизаційні дані, включаючи ролі
+            ));
+        }
+        return Mono.just(Map.of("authenticated", false));
+    }
+
+
+
 
     /**
      * Тестовий endpoint для симуляції помилки (тригерить Circuit Breaker)
