@@ -1,0 +1,35 @@
+### Тестування виправленого API Gateway Swagger
+### Використовуйте ці запити для перевірки після перезапуску API Gateway
+
+### 1. Перевірка основної OpenAPI документації
+GET http://localhost:8000/v3/api-docs
+Accept: application/json
+
+###
+
+### 2. Перевірка списку доступних сервісів
+GET http://localhost:8000/services
+Accept: application/json
+
+###
+
+### 3. Перевірка стану Gateway
+GET http://localhost:8000/gateway/health
+Accept: application/json
+
+###
+
+### 4. Відкрийте у браузері (після перезапуску API Gateway):
+### http://localhost:8000/swagger-ui.html (з перенаправленням)
+### http://localhost:8000/webjars/swagger-ui/index.html (прямий доступ)
+
+###
+
+### 5. Для порівняння - Products Service (повинен працювати):
+GET http://localhost:8001/v3/api-docs
+Accept: application/json
+
+###
+
+### 6. Products Service Swagger UI:
+### http://localhost:8001/swagger-ui.html

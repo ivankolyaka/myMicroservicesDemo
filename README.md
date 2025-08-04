@@ -5,10 +5,10 @@
 ## Архітектура
 
 ### Системні сервіси:
-- **Keycloak** - OAuth2/OIDC аутентифікація та авторизація
-- **Apache Kafka** - обмін повідомленнями між сервісами
-- **PostgreSQL** - окремі БД для кожного мікросервісу
-- **pgAdmin** - UI для управління БД
+- **Keycloak** - OAuth2/OIDC аутентифікація та авторизація (порт 8080)
+- **Apache Kafka** - обмін повідомленнями між сервісами (порт 8090)
+- **PostgreSQL** - окремі БД для кожного мікросервісу (5451 для Products, 5452 для Consumers)
+- **pgAdmin** - UI для управління БД (порт 5050)
 
 ### Інфраструктурні мікросервіси:
 - **Config Service** (порт 8888) - централізована конфігурація
@@ -18,6 +18,9 @@
 ### Бізнес мікросервіси:
 - **Products Service** (порт 8001) - управління продуктами
 - **Consumers Service** (порт 8002) - управління споживачами
+
+### Окремий фронтенд додаток:
+- **my-next-demo-react** - React.js додаток для взаємодії з API (порт 3000)
 
 ## Технології
 
@@ -154,33 +157,3 @@ API-Gateway: забезпечує спочатку перенаправленн�
 
 
 
-#  спрощена структуру папок:
-```
-myMicroservicesDemo/
-├── docker/
-│   ├── keycloak/
-│   └── init-scripts/
-├── config-service/
-│   └── src/main/
-│       ├── java/com/example/config/
-│       └── resources/
-│           └── configs/
-├── discovery-service/
-│   └── src/main/
-│       ├── java/com/example/discovery/
-│       └── resources/
-├── api-gateway/
-│   └── src/main/
-│       ├── java/com/example/gateway/
-│       └── resources/
-├── products-service/
-│   └── src/main/
-│       ├── java/com/example/products/
-│       └── resources/
-│           └── db/migration/
-└── consumers-service/
-    └── src/main/
-        ├── java/com/example/consumers/
-        └── resources/
-            └── db/migration/
-```

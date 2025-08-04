@@ -73,6 +73,12 @@
             <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
 
+        <!-- SpringDoc OpenAPI для WebFlux -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
+        </dependency>
+
         <!-- Spring Security вже включає webflux security -->
         <!-- НЕ ПОТРІБНО окремо додавати spring-security-webflux -->
 

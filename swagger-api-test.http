@@ -1,0 +1,80 @@
+### Тестування Swagger/OpenAPI Endpoints
+### Використовуйте ці запити для тестування після запуску сервісів
+
+### 1. Отримання JWT токену від Keycloak
+POST http://localhost:8080/realms/microservices-realm/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=microservices-client&username=manager&password=manager
+
+###
+
+### 2. Доступ до Swagger UI (відкрийте у браузері)
+### Products Service: http://localhost:8001/swagger-ui.html
+### API Gateway: http://localhost:8000/swagger-ui.html
+
+### 3. Тестування OpenAPI JSON endpoints
+GET http://localhost:8001/v3/api-docs
+Accept: application/json
+
+###
+
+GET http://localhost:8000/v3/api-docs
+Accept: application/json
+
+###
+
+### 4. Тестування агрегованої документації через API Gateway
+GET http://localhost:8000/v3/api-docs/products-service
+Accept: application/json
+
+###
+
+### 5. Перевірка списку доступних сервісів
+GET http://localhost:8000/v3/api-docs
+Accept: application/json
+
+###
+
+### 6. Тестування Products API з авторизацією
+### (замініть YOUR_JWT_TOKEN на отриманий токен)
+
+GET http://localhost:8001/
+Authorization: Bearer YOUR_JWT_TOKEN
+Accept: application/json
+
+###
+
+GET http://localhost:8001/1
+Authorization: Bearer YOUR_JWT_TOKEN
+Accept: application/json
+
+###
+
+POST http://localhost:8001/
+Authorization: Bearer YOUR_JWT_TOKEN
+Content-Type: application/json
+
+{
+  "productTypeId": 1,
+  "productName": "Test Product via Swagger",
+  "productDescription": "Продукт створений через Swagger API"
+}
+
+###
+
+### 7. Тестування через API Gateway
+GET http://localhost:8000/api/products/
+Authorization: Bearer YOUR_JWT_TOKEN
+Accept: application/json
+
+###
+
+### 8. Демонстраційні endpoints
+GET http://localhost:8001/getDemoInfo
+Authorization: Bearer YOUR_JWT_TOKEN
+
+###
+
+GET http://localhost:8001/getDemoInfoFromConsumer
+Authorization: Bearer YOUR_JWT_TOKEN

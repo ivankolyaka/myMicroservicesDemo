@@ -22,4 +22,21 @@
 #      exposure:
 #        include: "*"
 
-
+# SpringDoc OpenAPI конфігурація для API Gateway
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    try-it-out-enabled: true
+    operations-sorter: alpha
+    tags-sorter: alpha
+  enable-native-support: true
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  webjars:
+    prefix: /webjars
+  packages-to-scan:
+    - com.ivankolyaka.demo.gateway.controller

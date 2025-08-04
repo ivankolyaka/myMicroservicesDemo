@@ -34,6 +34,16 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authz -> authz
                         // Дозволяємо доступ до actuator endpoints
                         .requestMatchers("/actuator/**").permitAll()
+                        // Дозволяємо доступ до Swagger UI та OpenAPI документації
+                        .requestMatchers(
+                            "/swagger-ui/**",
+                            "/swagger-ui.html",
+                            "/v3/api-docs/**",
+                            "/v3/api-docs",
+                            "/swagger-resources/**",
+                            "/webjars/**"
+                        ).permitAll()
+
                         // Всі інші запити вимагають аутентифікації
                         .anyRequest().authenticated()
                 )

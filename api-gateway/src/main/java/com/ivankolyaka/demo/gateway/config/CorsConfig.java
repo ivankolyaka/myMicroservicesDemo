@@ -21,6 +21,7 @@ public class CorsConfig {
 
         // Дозволені домени (origins)
         corsConfig.setAllowedOriginPatterns(Arrays.asList(
+            "http://localhost:8000",   // swagger для API Gateway
             "http://localhost:3000",    // React dev server
             "http://127.0.0.1:3000",   // Alternative localhost
             "http://localhost:3001",   // Backup port

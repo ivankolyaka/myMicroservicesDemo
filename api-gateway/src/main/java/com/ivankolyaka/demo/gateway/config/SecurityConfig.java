@@ -56,6 +56,14 @@ public class SecurityConfig {
                         // Публічні endpoints
                         .pathMatchers("/actuator/**", "/", "/login**", "/error**").permitAll()
 
+                        .pathMatchers("/swagger-ui/**",
+                                        "/swagger-ui.html",
+                                        "/v3/api-docs/**",
+                                        "/v3/api-docs",
+                                        "/swagger-resources/**",
+                                        "/webjars/**"
+                                ).permitAll()
+
                         // Тестові endpoints для перевіки доступності API Gateway (додамо контролер TestController)
                         .pathMatchers("/api/test/ping").permitAll()
                         .pathMatchers("/api/test/protected").hasAnyRole("wrk_role", "mngr_role")

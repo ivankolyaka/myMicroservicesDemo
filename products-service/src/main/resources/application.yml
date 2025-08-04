@@ -10,3 +10,28 @@
 #  client:
 #    service-url:
 #      defaultZone: http://eureka:eureka@localhost:8761/eureka/
+
+# SpringDoc OpenAPI конфігурація
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    config-url: /v3/api-docs/swagger-config
+    urls-primary-name: products-service
+    try-it-out-enabled: true
+    operations-sorter: alpha
+    tags-sorter: alpha
+  show-actuator: true
+  enable-native-support: true
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  group-configs:
+    - group: products
+      display-name: Products API
+      paths-to-match:
+        - /**
+      packages-to-scan:
+        - com.ivankolyaka.demo.products.controller
