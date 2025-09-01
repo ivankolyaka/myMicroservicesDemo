@@ -22,22 +22,23 @@
 - **Products Service** (порт 8001) - управління продуктами
 - **Consumers Service** (порт 8002) - управління споживачами
 
+
+
 ### Окремий фронтенд додаток:
 - **my-next-demo-react** - React.js додаток для взаємодії з API (порт 3000)
 
 ###   Оркестрація:
 - docker\Docker-Compose - для запуску всієї інфраструктури та сервісів
 - Dockerfile - для кожного сервісу
-- docker\init-scripts\** - для початкової настройки БД
+- docker\init-scripts\** - для початкової настройки БД і заповння довідників та тестових даних
+- resource\db.migration\** - для міграцій БД через Flyway у кожному сервісі
 - docker\realm-export.json - початкові налаштування realm, клієнтів, ролей, користувачів Keycloak 
 -  Volumes - для збереження даних БД та конфігурацій
 
 
-
-## Додаткова документація (описання сервісів, API, структури БД) знаходиться в папках відповідних сервісів.
+## Додаткова документація  (Prometheus, Grafana, Swagger) 
 - docker\monitoring\readme.md - опис моніторингу через Prometheus та Grafana.
-- swagger_integration.md - опис інтеграції Swagger UI з API Gateway.
-
+- swagger_integration.md - опис інтеграції Swagger UI .
 
 
 ## Технології
@@ -180,6 +181,7 @@ API-Gateway: забезпечує спочатку перенаправленн�
 myMicroservicesDemo/
 ├── docker/
 │   ├── keycloak/
+│   ├── monitoring/
 │   └── init-scripts/
 ├── config-service/
 │   └── src/main/
