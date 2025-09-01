@@ -9,6 +9,9 @@
 - **Apache Kafka** - обмін повідомленнями між сервісами (порт 8090)
 - **PostgreSQL** - окремі БД для кожного мікросервісу (5451 для Products, 5452 для Consumers)
 - **pgAdmin** - UI для управління БД (порт 5050)
+- **Kafka UI** - UI для моніторингу Kafka
+- **Prometheus & Grafana** - моніторинг та візуалізація метрик
+
 
 ### Інфраструктурні мікросервіси:
 - **Config Service** (порт 8888) - централізована конфігурація
@@ -21,6 +24,21 @@
 
 ### Окремий фронтенд додаток:
 - **my-next-demo-react** - React.js додаток для взаємодії з API (порт 3000)
+
+###   Оркестрація:
+- docker\Docker-Compose - для запуску всієї інфраструктури та сервісів
+- Dockerfile - для кожного сервісу
+- docker\init-scripts\** - для початкової настройки БД
+- docker\realm-export.json - початкові налаштування realm, клієнтів, ролей, користувачів Keycloak 
+-  Volumes - для збереження даних БД та конфігурацій
+
+
+
+## Додаткова документація (описання сервісів, API, структури БД) знаходиться в папках відповідних сервісів.
+- docker\monitoring\readme.md - опис моніторингу через Prometheus та Grafana.
+- swagger_integration.md - опис інтеграції Swagger UI з API Gateway.
+
+
 
 ## Технології
 
@@ -157,3 +175,33 @@ API-Gateway: забезпечує спочатку перенаправленн�
 
 
 
+#  спрощена структуру папок:
+```
+myMicroservicesDemo/
+├── docker/
+│   ├── keycloak/
+│   └── init-scripts/
+├── config-service/
+│   └── src/main/
+│       ├── java/com/example/config/
+│       └── resources/
+│           └── configs/
+├── discovery-service/
+│   └── src/main/
+│       ├── java/com/example/discovery/
+│       └── resources/
+├── api-gateway/
+│   └── src/main/
+│       ├── java/com/example/gateway/
+│       └── resources/
+├── products-service/
+│   └── src/main/
+│       ├── java/com/example/products/
+│       └── resources/
+│           └── db/migration/
+└── consumers-service/
+    └── src/main/
+        ├── java/com/example/consumers/
+        └── resources/
+            └── db/migration/
+```
