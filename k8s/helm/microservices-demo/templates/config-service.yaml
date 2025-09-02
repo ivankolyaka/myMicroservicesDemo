@@ -1,0 +1,38 @@
+# Config Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: config-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: {{ .Values.infrastructure.configService.replicas }}
+  selector:
+    matchLabels:
+      app: config-service
+  template:
+    metadata:
+      labels:
+        app: config-service
+    spec:
+      containers:
+      - name: config-service
+        image: {{ .Values.infrastructure.configService.image }}
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.infrastructure.configService.port }}
+        env:
+        - name: SERVER_PORT
+          value: "{{ .Values.infrastructure.configService.port }}"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: config-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  selector:
+    app: config-service
+  ports:
+  - port: {{ .Values.infrastructure.configService.port }}
+    targetPort: {{ .Values.infrastructure.configService.port }}
+

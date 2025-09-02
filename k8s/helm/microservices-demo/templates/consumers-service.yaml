@@ -1,0 +1,62 @@
+# Consumers Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumers-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: {{ .Values.business.consumersService.replicas }}
+  selector:
+    matchLabels:
+      app: consumers-service
+  template:
+    metadata:
+      labels:
+        app: consumers-service
+    spec:
+      containers:
+      - name: consumers-service
+        image: {{ .Values.business.consumersService.image }}
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.business.consumersService.port }}
+        env:
+        - name: SERVER_PORT
+          value: "{{ .Values.business.consumersService.port }}"
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:postgresql://postgres-consumers:5432/DemoConsumersDB"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "consumers_user"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "consumers_pass"
+        - name: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+          value: "http://discovery-service:8761/eureka"
+        - name: SPRING_CLOUD_CONFIG_URI
+          value: "http://config-service:8888"
+        - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+          value: "kafka:9092"
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.business.consumersService.port }}
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: {{ .Values.business.consumersService.port }}
+          initialDelaySeconds: 90
+          periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: consumers-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  selector:
+    app: consumers-service
+  ports:
+  - port: {{ .Values.business.consumersService.port }}
+    targetPort: {{ .Values.business.consumersService.port }}
+

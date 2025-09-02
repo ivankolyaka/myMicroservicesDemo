@@ -1,0 +1,81 @@
+# Global configuration
+global:
+  namespace: microservices-demo
+  imageRegistry: localhost:5000
+  pullPolicy: IfNotPresent
+
+# Infrastructure services
+infrastructure:
+  configService:
+    enabled: true
+    image: microservices-demo/config-service:latest
+    port: 8888
+    replicas: 1
+
+  discoveryService:
+    enabled: true
+    image: microservices-demo/discovery-service:latest
+    port: 8761
+    replicas: 1
+
+  apiGateway:
+    enabled: true
+    image: microservices-demo/api-gateway:latest
+    port: 8000
+    replicas: 1
+
+# Business services
+business:
+  productsService:
+    enabled: true
+    image: microservices-demo/products-service:latest
+    port: 8001
+    replicas: 1
+
+  consumersService:
+    enabled: true
+    image: microservices-demo/consumers-service:latest
+    port: 8002
+    replicas: 1
+
+# External services
+external:
+  postgresql:
+    enabled: true
+    auth:
+      postgresPassword: "postgres"
+    primary:
+      persistence:
+        enabled: true
+        size: 1Gi
+
+  keycloak:
+    enabled: true
+    auth:
+      adminUser: admin
+      adminPassword: admin
+    postgresql:
+      enabled: false
+    externalDatabase:
+      host: postgresql-keycloak
+      database: keycloak
+      user: keycloak
+      password: keycloak
+
+  kafka:
+    enabled: true
+    zookeeper:
+      enabled: true
+    persistence:
+      enabled: false
+
+  prometheus:
+    enabled: true
+    server:
+      persistentVolume:
+        enabled: true
+        size: 2Gi
+
+  grafana:
+    enabled: true
+    adminPassword: admin123

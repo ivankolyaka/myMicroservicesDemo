@@ -1,0 +1,7 @@
+apiVersion: v2
+name: microservices-demo
+description: A Helm chart for microservices demo application
+type: application
+version: 0.1.0
+appVersion: "1.0"
+

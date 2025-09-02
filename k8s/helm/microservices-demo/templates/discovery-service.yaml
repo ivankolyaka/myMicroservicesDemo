@@ -1,0 +1,43 @@
+# Discovery Service (Eureka Server)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discovery-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: {{ .Values.infrastructure.discoveryService.replicas }}
+  selector:
+    matchLabels:
+      app: discovery-service
+  template:
+    metadata:
+      labels:
+        app: discovery-service
+    spec:
+      containers:
+      - name: discovery-service
+        image: {{ .Values.infrastructure.discoveryService.image }}
+        imagePullPolicy: {{ .Values.global.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.infrastructure.discoveryService.port }}
+        env:
+        - name: SERVER_PORT
+          value: "{{ .Values.infrastructure.discoveryService.port }}"
+        - name: EUREKA_CLIENT_REGISTER_WITH_EUREKA
+          value: "false"
+        - name: EUREKA_CLIENT_FETCH_REGISTRY
+          value: "false"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: discovery-service
+  namespace: {{ .Values.global.namespace }}
+spec:
+  selector:
+    app: discovery-service
+  ports:
+  - port: {{ .Values.infrastructure.discoveryService.port }}
+    targetPort: {{ .Values.infrastructure.discoveryService.port }}
+  type: NodePort
+

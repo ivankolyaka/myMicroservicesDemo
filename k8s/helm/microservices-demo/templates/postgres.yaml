@@ -1,0 +1,153 @@
+# PostgreSQL для Keycloak
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-keycloak
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-keycloak
+  template:
+    metadata:
+      labels:
+        app: postgres-keycloak
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        env:
+        - name: POSTGRES_DB
+          value: "keycloak"
+        - name: POSTGRES_USER
+          value: "keycloak"
+        - name: POSTGRES_PASSWORD
+          value: "keycloak"
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: postgres-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-keycloak
+  namespace: {{ .Values.global.namespace }}
+spec:
+  selector:
+    app: postgres-keycloak
+  ports:
+  - port: 5432
+    targetPort: 5432
+---
+# PostgreSQL для Products Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-products
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-products
+  template:
+    metadata:
+      labels:
+        app: postgres-products
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        env:
+        - name: POSTGRES_DB
+          value: "DemoProductsDB"
+        - name: POSTGRES_USER
+          value: "products_user"
+        - name: POSTGRES_PASSWORD
+          value: "products_pass"
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        - name: init-script
+          mountPath: /docker-entrypoint-initdb.d/init.sql
+          subPath: init-products-db.sql
+      volumes:
+      - name: postgres-storage
+        emptyDir: {}
+      - name: init-script
+        configMap:
+          name: postgres-init-scripts
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-products
+  namespace: {{ .Values.global.namespace }}
+spec:
+  selector:
+    app: postgres-products
+  ports:
+  - port: 5432
+    targetPort: 5432
+---
+# PostgreSQL для Consumers Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-consumers
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-consumers
+  template:
+    metadata:
+      labels:
+        app: postgres-consumers
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        env:
+        - name: POSTGRES_DB
+          value: "DemoConsumersDB"
+        - name: POSTGRES_USER
+          value: "consumers_user"
+        - name: POSTGRES_PASSWORD
+          value: "consumers_pass"
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        - name: init-script
+          mountPath: /docker-entrypoint-initdb.d/init.sql
+          subPath: init-consumers-db.sql
+      volumes:
+      - name: postgres-storage
+        emptyDir: {}
+      - name: init-script
+        configMap:
+          name: postgres-init-scripts
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-consumers
+  namespace: {{ .Values.global.namespace }}
+spec:
+  selector:
+    app: postgres-consumers
+  ports:
+  - port: 5432
+    targetPort: 5432
+
