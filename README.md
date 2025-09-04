@@ -27,7 +27,7 @@
 ### Окремий фронтенд додаток:
 - **my-next-demo-react** - React.js додаток для взаємодії з API (порт 3000)
 
-###   Оркестрація:
+###   Оркестрація через Docker Compose:
 - docker\Docker-Compose - для запуску всієї інфраструктури та сервісів
 - Dockerfile - для кожного сервісу
 - docker\init-scripts\** - для початкової настройки БД і заповння довідників та тестових даних
@@ -35,6 +35,9 @@
 - docker\realm-export.json - початкові налаштування realm, клієнтів, ролей, користувачів Keycloak 
 -  Volumes - для збереження даних БД та конфігурацій
 
+###   Оркестрація через  Kubernetes-Helm (опціонально):   
+- дивись документацію в k8s/README.md
+- додатково потрібно імпортувати realm-export.json в Keycloak вручну (через UI або CLI), бо в Helm поки що не реалізовано автоматичний імпорт.
 
 ## Додаткова документація  (Prometheus, Grafana, Swagger) 
 - docker\monitoring\readme.md - опис моніторингу через Prometheus та Grafana.
@@ -183,6 +186,9 @@ myMicroservicesDemo/
 │   ├── keycloak/
 │   ├── monitoring/
 │   └── init-scripts/
+├── k8s/
+│   └── helm/
+│       └── microservice-demo/
 ├── config-service/
 │   └── src/main/
 │       ├── java/com/example/config/

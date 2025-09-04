@@ -310,6 +310,30 @@ kubectl logs <pod-name> --tail=100 -n microservices-demo
 kubectl get all -n microservices-demo -o yaml > microservices-backup.yaml
 ```
 
+### Інші корисні команди
+```bash
+# переглянути всі Helm релізи
+helm list --all-namespaces
+# переглянути всі ресурси в певному namespace
+kubectl get all -n microservices-demo
+# спостерігати за pods в реальному часі
+kubectl get pods -n microservices-demo -w
+
+# видалити namespace з force
+kubectl delete namespace microservices-demo
+kubectl delete namespace microservices-demo --force --grace-period=0
+helm uninstall microservices-demo --namespace microservices-demo 
+
+helm install microservices-demo ./microservices-demo --create-namespace --namespace microservices-demo
+helm upgrade microservices-demo ./microservices-demo --namespace microservices-demo 
+
+# переглянути логи певного pod'а
+kubectl logs api-gateway-c8676645c-4wnr2 -n microservices-demo --tail=20  
+#  
+kubectl logs -f deployment/config-service -n microservices-demo
+```
+
+
 ## Структура проекту
 
 ```
