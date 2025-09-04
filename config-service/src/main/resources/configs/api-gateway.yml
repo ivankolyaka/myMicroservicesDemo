@@ -74,7 +74,7 @@ spring:
         registration:
           keycloak:
             client-id: microservices-client
-            client-secret: YourClientSecret  # ВАЖЛИВО: В production використовуйте безпечне сховище (Vault, etc.)
+            client-secret: ${KEYCLOAK_CLIENT_SECRET:YourClientSecret}  # ВАЖЛИВО: В production використовуйте безпечне сховище (Vault, etc.)
             # OAuth2 Scopes - дозволи які запитує додаток
             # - openid: обов'язковий для OpenID Connect
             # - profile: доступ до профілю користувача (ім'я, etc.)
@@ -90,14 +90,14 @@ spring:
             # Issuer URI - базова URL Keycloak realm
             # Spring автоматично додає /.well-known/openid-configuration
             # для отримання всіх endpoints (authorization, token, userinfo)
-            issuer-uri: http://localhost:8080/realms/microservices-realm
+            issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/microservices-realm}
             # Атрибут з якого брати username
             # preferred_username - стандартний claim в Keycloak
             user-name-attribute: preferred_username
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8080/realms/microservices-realm
-          jwk-set-uri: http://localhost:8080/realms/microservices-realm/protocol/openid-connect/certs
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/microservices-realm}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8080/realms/microservices-realm/protocol/openid-connect/certs}
 
 # Circuit Breaker конфігурація Resilience4j
 resilience4j:

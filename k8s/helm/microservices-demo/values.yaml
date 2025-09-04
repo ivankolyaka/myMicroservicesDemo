@@ -23,6 +23,11 @@ infrastructure:
     image: microservices-demo/api-gateway:latest
     port: 8000
     replicas: 1
+    # Додати конфігурацію Keycloak
+    keycloak:
+      issuerUri: "http://keycloak:8080/realms/microservices-realm"
+      jwkSetUri: "http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs"
+      clientSecret: "YourClientSecret"
 
 # Business services
 business:
