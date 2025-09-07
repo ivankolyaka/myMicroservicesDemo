@@ -1,5 +1,6 @@
 package com.ivankolyaka.demo.gateway.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -20,6 +21,9 @@ import org.springframework.security.web.server.authentication.logout.ServerLogou
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {
+
+    @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri:http://keycloak:8080/realms/microservices-realm}")
+    private String issuerUri;
 
     /**
      * Основна конфігурація безпеки
@@ -112,7 +116,7 @@ public class SecurityConfig {
      */
     @Bean
     public ReactiveJwtDecoder jwtDecoder() {
-        return ReactiveJwtDecoders.fromIssuerLocation("http://localhost:8080/realms/microservices-realm");
+        return ReactiveJwtDecoders.fromIssuerLocation(issuerUri);
     }
 
     /**

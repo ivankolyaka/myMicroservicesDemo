@@ -35,6 +35,10 @@ spec:
           value: "http://config-service:8888"
         - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
           value: "kafka:9092"
+        - name: KEYCLOAK_ISSUER_URI
+          value: "http://keycloak:8080/realms/microservices-realm"
+        - name: KEYCLOAK_JWK_SET_URI
+          value: "http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs"
         readinessProbe:
           httpGet:
             path: /actuator/health
@@ -59,4 +63,3 @@ spec:
   ports:
   - port: {{ .Values.business.consumersService.port }}
     targetPort: {{ .Values.business.consumersService.port }}
-

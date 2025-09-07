@@ -21,22 +21,18 @@ spec:
         ports:
         - containerPort: {{ .Values.infrastructure.apiGateway.port }}
         env:
-          - name: SERVER_PORT
-            value: "{{ .Values.infrastructure.apiGateway.port }}"
-          - name: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
-            value: "http://discovery-service:8761/eureka"
-          - name: SPRING_CLOUD_CONFIG_URI
-            value: "http://config-service:8888"
-          # Додати Keycloak конфігурацію
-          - name: KEYCLOAK_ISSUER_URI
-            value: "{{ .Values.infrastructure.apiGateway.keycloak.issuerUri }}"
-          - name: KEYCLOAK_JWK_SET_URI
-            value: "{{ .Values.infrastructure.apiGateway.keycloak.jwkSetUri }}"
-          - name: KEYCLOAK_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: keycloak-client-secret
-                key: client-secret
+        - name: SERVER_PORT
+          value: "{{ .Values.infrastructure.apiGateway.port }}"
+        - name: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+          value: "http://discovery-service:8761/eureka"
+        - name: SPRING_CLOUD_CONFIG_URI
+          value: "http://config-service:8888"
+        - name: KEYCLOAK_ISSUER_URI
+          value: "http://keycloak:8080/realms/microservices-realm"
+        - name: KEYCLOAK_JWK_SET_URI
+          value: "http://keycloak:8080/realms/microservices-realm/protocol/openid-connect/certs"
+        - name: KEYCLOAK_CLIENT_SECRET
+          value: "YourClientSecret"
         readinessProbe:
           httpGet:
             path: /actuator/health
@@ -62,4 +58,3 @@ spec:
   - port: {{ .Values.infrastructure.apiGateway.port }}
     targetPort: {{ .Values.infrastructure.apiGateway.port }}
   type: NodePort
-
