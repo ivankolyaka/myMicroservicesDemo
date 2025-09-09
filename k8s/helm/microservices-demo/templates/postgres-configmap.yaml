@@ -27,38 +27,88 @@ data:
     CREATE INDEX IF NOT EXISTS idx_products_type_id ON t_products(product_type_id);
     CREATE INDEX IF NOT EXISTS idx_products_name ON t_products(product_name);
 
-    -- Insert sample product types
-    INSERT INTO tc_product_types (product_type_name) VALUES
-    ('Electronics'),
-    ('Food'),
-    ('Clothing'),
-    ('Furniture'),
-    ('Books')
-    ON CONFLICT DO NOTHING;
+{{/*    -- Insert sample product types*/}}
+{{/*    INSERT INTO tc_product_types (product_type_name) VALUES*/}}
+{{/*    ('Electronics'),*/}}
+{{/*    ('Food'),*/}}
+{{/*    ('Clothing'),*/}}
+{{/*    ('Furniture'),*/}}
+{{/*    ('Books')*/}}
+{{/*    ON CONFLICT DO NOTHING;*/}}
 
-    -- Insert sample products
-    INSERT INTO t_products (product_type_id, product_name, product_description) VALUES
-    (1, 'Laptop Dell XPS 15', 'High-performance laptop with Intel Core i7 processor'),
-    (1, 'iPhone 14 Pro', 'Latest Apple smartphone with advanced camera system'),
-    (2, 'Organic Milk', 'Fresh organic whole milk from local farms'),
-    (3, 'Cotton T-Shirt', 'Comfortable 100% cotton t-shirt in various colors'),
-    (4, 'Office Chair', 'Ergonomic office chair with lumbar support')
-    ON CONFLICT DO NOTHING;
+{{/*    -- Insert sample products*/}}
+{{/*    INSERT INTO t_products (product_type_id, product_name, product_description) VALUES*/}}
+{{/*    (1, 'Laptop Dell XPS 15', 'High-performance laptop with Intel Core i7 processor'),*/}}
+{{/*    (1, 'iPhone 14 Pro', 'Latest Apple smartphone with advanced camera system'),*/}}
+{{/*    (2, 'Organic Milk', 'Fresh organic whole milk from local farms'),*/}}
+{{/*    (3, 'Cotton T-Shirt', 'Comfortable 100% cotton t-shirt in various colors'),*/}}
+{{/*    (4, 'Office Chair', 'Ergonomic office chair with lumbar support')*/}}
+{{/*    ON CONFLICT DO NOTHING;*/}}
 
   init-consumers-db.sql: |
-    -- Consumers database initialization
-    CREATE TABLE IF NOT EXISTS consumers (
-        id BIGSERIAL PRIMARY KEY,
-        first_name VARCHAR(100) NOT NULL,
-        last_name VARCHAR(100) NOT NULL,
-        email VARCHAR(255) UNIQUE NOT NULL,
-        phone VARCHAR(20),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    -- Consumers database initialization - matching Flyway schema
+    -- Створення таблиці споживачів
+    CREATE TABLE IF NOT EXISTS t_consumers (
+        id_consumer BIGSERIAL PRIMARY KEY,
+        consumer_type_id BIGINT NOT NULL,
+        consumer_name VARCHAR(100) NOT NULL,
+        consumer_description VARCHAR(500)
     );
 
-    -- Insert sample data
-    INSERT INTO consumers (first_name, last_name, email, phone) VALUES
-    ('John', 'Doe', 'john.doe@example.com', '+1234567890'),
-    ('Jane', 'Smith', 'jane.smith@example.com', '+0987654321'),
-    ('Bob', 'Johnson', 'bob.johnson@example.com', '+1122334455');
+    -- Створення копії таблиці продуктів
+    CREATE TABLE IF NOT EXISTS t_products_copy (
+        id_product BIGINT PRIMARY KEY,
+        product_type_id BIGINT NOT NULL,
+        product_name VARCHAR(100) NOT NULL,
+        product_description VARCHAR(500)
+    );
+
+    -- Створення таблиці зв'язків продукт-споживач
+    CREATE TABLE IF NOT EXISTS tx_products_consumers (
+        product_id BIGINT NOT NULL,
+        consumer_id BIGINT NOT NULL,
+        date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (product_id, consumer_id),
+        CONSTRAINT fk_product
+        FOREIGN KEY (product_id)
+        REFERENCES t_products_copy(id_product),
+        CONSTRAINT fk_consumer
+        FOREIGN KEY (consumer_id)
+        REFERENCES t_consumers(id_consumer)
+    );
+
+    -- Створення індексів для оптимізації
+    CREATE INDEX IF NOT EXISTS idx_consumers_type_id ON t_consumers(consumer_type_id);
+    CREATE INDEX IF NOT EXISTS idx_consumers_name ON t_consumers(consumer_name);
+    CREATE INDEX IF NOT EXISTS idx_tx_product_id ON tx_products_consumers(product_id);
+    CREATE INDEX IF NOT EXISTS idx_tx_consumer_id ON tx_products_consumers(consumer_id);
+
+{{/*    -- Insert demo consumers*/}}
+{{/*    INSERT INTO t_consumers (consumer_type_id, consumer_name, consumer_description) VALUES*/}}
+{{/*    (1, 'Tech Company A', 'Large technology company specializing in software development'),*/}}
+{{/*    (2, 'Retail Store B', 'National retail chain with focus on electronics'),*/}}
+{{/*    (3, 'Individual Customer C', 'Premium individual customer with high purchase volume'),*/}}
+{{/*    (1, 'Startup D', 'Innovative startup in the AI sector'),*/}}
+{{/*    (2, 'Online Shop E', 'E-commerce platform for various products')*/}}
+{{/*    ON CONFLICT DO NOTHING;*/}}
+
+{{/*    -- Insert demo products copy (matching Products Service)*/}}
+{{/*    INSERT INTO t_products_copy (id_product, product_type_id, product_name, product_description) VALUES*/}}
+{{/*    (1, 1, 'Laptop Dell XPS 15', 'High-performance laptop with Intel Core i7 processor'),*/}}
+{{/*    (2, 1, 'iPhone 14 Pro', 'Latest Apple smartphone with advanced camera system'),*/}}
+{{/*    (3, 2, 'Organic Milk', 'Fresh organic whole milk from local farms'),*/}}
+{{/*    (4, 3, 'Cotton T-Shirt', 'Comfortable 100% cotton t-shirt in various colors'),*/}}
+{{/*    (5, 4, 'Office Chair', 'Ergonomic office chair with lumbar support')*/}}
+{{/*    ON CONFLICT DO NOTHING;*/}}
+
+{{/*    -- Insert demo product-consumer relationships*/}}
+{{/*    INSERT INTO tx_products_consumers (product_id, consumer_id) VALUES*/}}
+{{/*    (1, 1), -- Tech Company A consumes Laptop*/}}
+{{/*    (1, 2), -- Retail Store B consumes Laptop*/}}
+{{/*    (2, 2), -- Retail Store B consumes iPhone*/}}
+{{/*    (2, 3), -- Individual Customer C consumes iPhone*/}}
+{{/*    (3, 3), -- Individual Customer C consumes Milk*/}}
+{{/*    (4, 2), -- Retail Store B consumes T-Shirt*/}}
+{{/*    (5, 1), -- Tech Company A consumes Office Chair*/}}
+{{/*    (5, 4)  -- Startup D consumes Office Chair*/}}
+{{/*    ON CONFLICT DO NOTHING;*/}}

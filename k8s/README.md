@@ -324,6 +324,9 @@ kubectl delete namespace microservices-demo
 kubectl delete namespace microservices-demo --force --grace-period=0
 helm uninstall microservices-demo --namespace microservices-demo 
 
+# видалити окремий pod з  namespace
+kubectl delete pod -l app=consumers-service -n microservices-demo
+
 helm install microservices-demo ./microservices-demo --create-namespace --namespace microservices-demo
 helm upgrade microservices-demo ./microservices-demo --namespace microservices-demo 
 
