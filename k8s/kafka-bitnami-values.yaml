@@ -1,0 +1,60 @@
+# Bitnami Kafka Helm Chart Configuration
+# Конфігурація для встановлення Kafka через Bitnami chart
+
+# Налаштування Kafka
+auth:
+  clientProtocol: plaintext
+  interBrokerProtocol: plaintext
+  sasl:
+    enabled: false
+
+listeners:
+  client:
+    protocol: PLAINTEXT
+  controller:
+    protocol: PLAINTEXT
+  interbroker:
+    protocol: PLAINTEXT
+  external:
+    protocol: PLAINTEXT
+
+controller:
+  replicaCount: 1
+
+# Конфігурація сервісу
+service:
+  type: ClusterIP
+  ports:
+    client: 9092
+
+# Налаштування для сумісності з нашими сервісами
+extraConfig: |
+  offsets.topic.replication.factor=1
+  transaction.state.log.replication.factor=1
+  transaction.state.log.min.isr=1
+  group.initial.rebalance.delay.ms=0
+  auto.create.topics.enable=true
+
+# Налаштування persistence (вимкнено для тестування)
+persistence:
+  enabled: false
+
+# Ресурси (мінімальні для локального тестування)
+resources:
+  limits:
+    cpu: 500m
+    memory: 1Gi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+# Налаштування сервісу для зовнішнього доступу
+externalAccess:
+  enabled: false
+
+# Метрики
+metrics:
+  kafka:
+    enabled: false
+  jmx:
+    enabled: false
