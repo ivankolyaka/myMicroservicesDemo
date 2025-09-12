@@ -24,7 +24,7 @@ spec:
         - name: SERVER_PORT
           value: "{{ .Values.infrastructure.apiGateway.port }}"
         - name: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
-          value: "http://discovery-service:8761/eureka"
+          value: "http://eureka:eureka@discovery-service:8761/eureka"
         - name: SPRING_CLOUD_CONFIG_URI
           value: "http://config-service:8888"
         - name: KEYCLOAK_ISSUER_URI
