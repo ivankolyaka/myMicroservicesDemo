@@ -20,6 +20,7 @@
     {
       "username": "Worker1",
       "email": "worker1@example.com",
+      "emailVerified": true,
       "enabled": true,
       "credentials": [
         {
@@ -33,6 +34,7 @@
     {
       "username": "Manager1",
       "email": "manager1@example.com",
+      "emailVerified": true,
       "enabled": true,
       "credentials": [
         {
@@ -51,7 +53,10 @@
       "enabled": true,
       "clientAuthenticatorType": "client-secret",
       "secret": "YourClientSecret",
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
       "redirectUris": [
+        "*",
         "http://localhost:8000/*",
         "http://localhost:8001/*",
         "http://localhost:8002/*"
@@ -93,4 +98,3 @@
     }
   ]
 }
-
