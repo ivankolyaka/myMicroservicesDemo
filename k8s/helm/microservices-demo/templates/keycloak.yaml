@@ -17,7 +17,7 @@ spec:
       containers:
       - name: keycloak
         image: quay.io/keycloak/keycloak:25.0.6
-        args: ["start-dev"]
+        args: ["start-dev", "--import-realm"]
         env:
         - name: KEYCLOAK_ADMIN
           value: "admin"
@@ -37,8 +37,18 @@ spec:
           value: "true"
         - name: KC_HEALTH_ENABLED
           value: "true"
+        - name: KEYCLOAK_IMPORT_STRATEGY
+          value: "OVERWRITE_EXISTING"
         ports:
         - containerPort: 8080
+        volumeMounts:
+        - name: realm-config
+          mountPath: /opt/keycloak/data/import
+          readOnly: true
+      volumes:
+      - name: realm-config
+        configMap:
+          name: keycloak-realm-config
 ---
 apiVersion: v1
 kind: Service
@@ -52,4 +62,3 @@ spec:
   - port: 8080
     targetPort: 8080
   type: NodePort
-

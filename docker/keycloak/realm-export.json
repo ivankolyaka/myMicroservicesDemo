@@ -3,6 +3,12 @@
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": false,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": false,
+  "loginWithEmailAllowed": true,
 
   "roles": {
     "realm": [
@@ -22,6 +28,9 @@
       "email": "worker1@example.com",
       "emailVerified": true,
       "enabled": true,
+      "firstName": "Worker",
+      "lastName": "One",
+      "requiredActions": [],
       "credentials": [
         {
           "type": "password",
@@ -29,13 +38,21 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["wrk_role"]
+      "realmRoles": ["wrk_role"],
+      "attributes": {
+        "department": "Engineering",
+        "employeeId": "W123",
+        "location": "Building A"
+      }
     },
     {
       "username": "Manager1",
       "email": "manager1@example.com",
       "emailVerified": true,
       "enabled": true,
+      "firstName": "Manager",
+      "lastName": "One",
+      "requiredActions": [],
       "credentials": [
         {
           "type": "password",
@@ -43,7 +60,12 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["mngr_role"]
+      "realmRoles": ["mngr_role"],
+      "attributes": {
+        "department": "Engineering",
+        "employeeId": "M123",
+        "location": "Building A"
+      }
     }
   ],
   "clients": [

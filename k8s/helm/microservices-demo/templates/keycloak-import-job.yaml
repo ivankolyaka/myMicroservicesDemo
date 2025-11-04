@@ -1,0 +1,65 @@
+{{- if .Values.external.keycloak.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-realm-import
+  namespace: {{ .Values.global.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-weight": "10"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: keycloak-import
+        image: curlimages/curl:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          echo "Waiting for Keycloak to be ready..."
+          until curl -sf http://keycloak:8080/health/ready; do
+            echo "Waiting for Keycloak..."
+            sleep 10
+          done
+
+          echo "Getting admin token..."
+          ADMIN_TOKEN=$(curl -s -X POST http://keycloak:8080/realms/master/protocol/openid-connect/token \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            -d "client_id=admin-cli" \
+            -d "username=admin" \
+            -d "password=admin" \
+            -d "grant_type=password" | \
+            sed 's/.*"access_token":"\([^"]*\)".*/\1/')
+
+          echo "Checking if realm exists..."
+          REALM_EXISTS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $ADMIN_TOKEN" \
+            http://keycloak:8080/admin/realms/microservices-realm)
+
+          if [ "$REALM_EXISTS" = "200" ]; then
+            echo "Deleting existing realm..."
+            curl -X DELETE \
+              -H "Authorization: Bearer $ADMIN_TOKEN" \
+              http://keycloak:8080/admin/realms/microservices-realm
+          fi
+
+          echo "Creating new realm with corrected configuration..."
+          curl -X POST http://keycloak:8080/admin/realms \
+            -H "Authorization: Bearer $ADMIN_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d @/tmp/realm-config/realm-export.json
+
+          echo "Realm import completed successfully!"
+        volumeMounts:
+        - name: realm-config
+          mountPath: /tmp/realm-config
+          readOnly: true
+      volumes:
+      - name: realm-config
+        configMap:
+          name: keycloak-realm-config
+{{- end }}
+
